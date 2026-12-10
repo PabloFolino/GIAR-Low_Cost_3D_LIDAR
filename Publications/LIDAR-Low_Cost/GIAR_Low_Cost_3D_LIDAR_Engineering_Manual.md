@@ -204,13 +204,13 @@ La comunicación entre la PC y el ESP32 utiliza un protocolo binario propio.
 
 ## 3.5 Arquitectura de Simulación
 
-
-
-!\[Simulation](Figures/SimulationArchitecture.svg)
-
-
-
 La simulación se realizará en \*\*CoppeliaSim\*\*, utilizando el mismo protocolo implementado en el hardware real.
+
+![](Figures/Simulation_architecture.png)
+
+
+
+
 
 
 
@@ -237,11 +237,36 @@ La simulación se realizará en \*\*CoppeliaSim\*\*, utilizando el mismo protoco
 7\. Protocolo de Comunicación
 
 
+***
+## 8. Simulación
 
-8\. Simulación
+Se utiliza el CopelliaSim , la versión educativa. Se construye un modelo digital que representa el equipo real(Digital Twin), y un modelo funcional.
 
+### Modelo real
+	Contiene:
+			- Base
+			- Torre giratoria
+			- PCB
+			- ESP32
+			- TMC2208 x2
+			- LiDAR TFMini-S
+			- NEMA17
+			- Micromotor 118:1
+			- Acople
+			- Tornillos
+			- Soportes
+			
+### Modelo funcional
 
+	Se agrega al modelo anterior:
 
+			- Joints(Actuadores
+			- Sensores
+			- Scripts
+			- Comunicación
+			- Lua/Python
+
+***
 9\. Integración
 
 
