@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Bitácora de trabajo de la simulación v1.3</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Bitácora de trabajo de la
+simulación v1.3</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--bitácora-de-trabajo-de-la-simulación"
+id="toc-giar-low-cost-3d-lidar--bitácora-de-trabajo-de-la-simulación">GIAR
+Low Cost 3D LiDAR — Bitácora de trabajo de la simulación</a>
+<ul>
+<li><a href="#control-de-versiones"
+id="toc-control-de-versiones">Control de versiones</a></li>
+</ul></li>
+<li><a href="#registro" id="toc-registro">Registro</a>
+<ul>
+<li><a href="#log-0001--análisis-del-repositorio"
+id="toc-log-0001--análisis-del-repositorio">LOG-0001 — Análisis del
+repositorio</a></li>
+<li><a href="#log-0002--mallas-del-gemelo-digital"
+id="toc-log-0002--mallas-del-gemelo-digital">LOG-0002 — Mallas del
+gemelo digital</a></li>
+<li><a href="#log-0003--esp32-virtual-y-cliente-python"
+id="toc-log-0003--esp32-virtual-y-cliente-python">LOG-0003 — ESP32
+virtual y cliente Python</a></li>
+<li><a href="#log-0004--constructor-del-modelo-coppeliasim"
+id="toc-log-0004--constructor-del-modelo-coppeliasim">LOG-0004 —
+Constructor del modelo CoppeliaSim</a></li>
+<li><a
+href="#log-0005--el-constructor-queda-colgado-en-la-pc-del-usuario"
+id="toc-log-0005--el-constructor-queda-colgado-en-la-pc-del-usuario">LOG-0005
+— El constructor queda colgado en la PC del usuario</a></li>
+<li><a
+href="#log-0006--sentido-de-giro-recorrido-de-inclinación-y-cliente-que-no-terminaba"
+id="toc-log-0006--sentido-de-giro-recorrido-de-inclinación-y-cliente-que-no-terminaba">LOG-0006
+— Sentido de giro, recorrido de inclinación y cliente que no
+terminaba</a></li>
+<li><a
+href="#log-0007--velocidad-de-adquisición-y-escena-grande-con-minipi"
+id="toc-log-0007--velocidad-de-adquisición-y-escena-grande-con-minipi">LOG-0007
+— Velocidad de adquisición y escena grande con MiniPI</a></li>
+<li><a href="#log-0008--no-aparecían-el-salón-ni-el-minipi"
+id="toc-log-0008--no-aparecían-el-salón-ni-el-minipi">LOG-0008 — No
+aparecían el salón ni el MiniPI</a></li>
+<li><a
+href="#log-0009--correa-gt2-escena-de-10--10-m-minipi-real-panel-de-motores-y-nube-en-vivo"
+id="toc-log-0009--correa-gt2-escena-de-10--10-m-minipi-real-panel-de-motores-y-nube-en-vivo">LOG-0009
+— Correa GT2, escena de 10 × 10 m, MiniPI real, panel de motores y nube
+en vivo</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--bitácora-de-trabajo-de-la-simulación">GIAR
+Low Cost 3D LiDAR — Bitácora de trabajo de la simulación</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-CHA-001<br />
+<strong>Versión:</strong> 1.3<br />
+<strong>Fecha de apertura:</strong> 10/12/2026<br />
+<strong>Última actualización:</strong> 11/12/2026<br />
+<strong>Estado:</strong> LIDAR virtual probado en CoppeliaSim EDU.
+Modelo de tiempos y escena grande probados en el banco; falta probarlos
+en CoppeliaSim.</p>
+<h2 id="control-de-versiones">Control de versiones</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>10/12/2026</td>
+<td>LOG-0001 a LOG-0004: análisis, mallas, ESP32 virtual, cliente,
+constructor y documentación.</td>
+<td>Registro inicial</td>
+</tr>
+<tr class="even">
+<td>1.1</td>
+<td>10/12/2026</td>
+<td>LOG-0005: el constructor quedaba colgado sin conexión; versión 1.1
+con diagnóstico.</td>
+<td>Corrección</td>
+</tr>
+<tr class="odd">
+<td>1.3</td>
+<td>11/12/2026</td>
+<td>LOG-0008: no aparecía el salón (constructor v1.5). LOG-0009: correa,
+escena de 10 × 10 m, MiniPI real, panel y nube en vivo.</td>
+<td>Avance</td>
+</tr>
+<tr class="even">
+<td>1.2</td>
+<td>11/12/2026</td>
+<td>LOG-0006: sentido de giro, límites de inclinación y cliente que no
+terminaba. LOG-0007: velocidad de adquisición y escena grande con
+MiniPI.</td>
+<td>Avance</td>
+</tr>
+</tbody>
+</table>
+<h1 id="registro">Registro</h1>
+<h2 id="log-0001--análisis-del-repositorio">LOG-0001 — Análisis del
+repositorio</h2>
+<p><strong>Fecha:</strong> 10/12/2026<br />
+<strong>Área:</strong> Ingeniería inversa / documentación<br />
+<strong>Trabajo:</strong> Lectura de <code>main.cpp</code>, de los
+planos PDF, de las hojas de datos y del ensamble STEP <em>Conjunto
+V3.0</em> (96 instancias con sus matrices). Relevamiento de dimensiones,
+transmisiones y protocolo. Se identificaron 14 hallazgos (H‑01 a
+H‑14).<br />
+<strong>Archivos:</strong>
+<code>Docs/SIM-001-GIAR-LIDAR_Analisis_Repositorio_v1.0.md/.html</code><br />
+<strong>Pruebas:</strong> No aplica.<br />
+<strong>Estado:</strong> COMPLETED.</p>
+<h2 id="log-0002--mallas-del-gemelo-digital">LOG-0002 — Mallas del
+gemelo digital</h2>
+<p><strong>Trabajo:</strong> Se transformaron 30 piezas STL al marco del
+modelo usando las matrices del STEP (torreta y cabezal) y las
+coordenadas Rhino (base). Se alinearon por la traba del rulemán y se
+simplificaron de unos 1,3 M a 118 k triángulos.<br />
+<strong>Archivos:</strong> <code>tools/build_meshes_v1.0.py</code>,
+<code>CoppeliaSim/meshes/*</code><br />
+<strong>Pruebas:</strong> Render de verificación
+(<code>Docs/Figuras/ensamble_mallas_v1.0.png</code>). El eje de
+inclinación coincide con el eje del micromotor y con los rulemanes (z =
+138 mm).<br />
+<strong>Estado:</strong> COMPLETED.</p>
+<h2 id="log-0003--esp32-virtual-y-cliente-python">LOG-0003 — ESP32
+virtual y cliente Python</h2>
+<p><strong>Trabajo:</strong> Script Lua con servidor TCP y el protocolo
+del firmware (FIFO, movimientos bloqueantes, codificación ×255), más las
+extensiones v1.0. Cliente Python con transportes TCP y serie, escaneo y
+nube 3D. Banco de pruebas que ejecuta el mismo Lua sin
+CoppeliaSim.<br />
+<strong>Archivos:</strong>
+<code>CoppeliaSim/scripts/esp32_virtual_v1.0.lua</code>,
+<code>Python/giar_lidar_client_v1.0.py</code>,
+<code>Python/tests/mock_coppelia_esp32_v1.0.py</code><br />
+<strong>Pruebas:</strong> Medición, movimiento, estado, Hall, eco, modo
+compatible con texto y escaneo de 3120 puntos. La geometría medida
+coincide con la habitación de prueba con un error de pocos centímetros
+(ver SIM‑002 §8).<br />
+<strong>Estado:</strong> TESTING: falta la prueba dentro de
+CoppeliaSim.</p>
+<h2 id="log-0004--constructor-del-modelo-coppeliasim">LOG-0004 —
+Constructor del modelo CoppeliaSim</h2>
+<p><strong>Trabajo:</strong> Script ZeroMQ Remote API que crea la
+jerarquía, las juntas cinemáticas, el sensor de rayo, el NEMA17 con su
+polea de 20T, el script del ESP32 y la escena de prueba, y guarda
+<code>.ttm</code> y <code>.ttt</code>.<br />
+<strong>Archivos:</strong>
+<code>CoppeliaSim/scripts/build_giar_lidar_model_v1.0.py</code><br />
+<strong>Pruebas:</strong> Ejecución completa contra una API simulada,
+sin errores. Pendiente en CoppeliaSim EDU.<br />
+<strong>Estado:</strong> TESTING.<br />
+<strong>Próximo paso:</strong> Ejecutar en la PC con CoppeliaSim EDU y
+registrar la versión usada.</p>
+<h2
+id="log-0005--el-constructor-queda-colgado-en-la-pc-del-usuario">LOG-0005
+— El constructor queda colgado en la PC del usuario</h2>
+<p><strong>Fecha:</strong> 10/12/2026<br />
+<strong>Área:</strong> Constructor del modelo<br />
+<strong>Problema:</strong> Con CoppeliaSim abierto,
+<code>build_giar_lidar_model_v1.0.py</code> (venv con Python 3.14.2) no
+imprimía nada ni creaba objetos. La v1.0 no mostraba mensajes antes de
+conectar, y la ZeroMQ Remote API espera indefinidamente si nadie
+responde.<br />
+<strong>Trabajo:</strong> Nueva versión
+<code>build_giar_lidar_model_v1.1.py</code>, que:</p>
+<ul>
+<li>muestra el progreso en 4 pasos;</li>
+<li>verifica que el puerto 23000 esté abierto;</li>
+<li>informa las versiones de pyzmq y Python;</li>
+<li>corta la conexión a los 15 s (<code>--timeout</code>) con una lista
+de causas;</li>
+<li>agrega la opción <code>--diagnostico</code>.</li>
+</ul>
+<p>Se agrega <code>requirements_v1.1.txt</code>, que incluye
+<code>pyzmq</code> y <code>cbor2</code> y explica qué hacer si falla la
+compilación de <code>cbor</code>.<br />
+<strong>Pruebas:</strong> Con el puerto cerrado da el error claro y sale
+con código 1. Con el puerto abierto pero sin respuesta corta a los 5 s y
+sale con código 2.<br />
+<strong>Estado:</strong> TESTING: falta ejecutarlo en la PC del
+usuario.</p>
+<h2
+id="log-0006--sentido-de-giro-recorrido-de-inclinación-y-cliente-que-no-terminaba">LOG-0006
+— Sentido de giro, recorrido de inclinación y cliente que no
+terminaba</h2>
+<p><strong>Fecha:</strong> 10/12/2026<br />
+<strong>Problema:</strong> El usuario confirmó que DIR = 0 gira hacia el
+lado opuesto al NEMA17, que el giro es de 360° y que el micromotor
+recorre ~90°. Luego, <code>giar_lidar_client_v1.1.py</code> "no se
+detenía".<br />
+<strong>Trabajo:</strong></p>
+<ul>
+<li>ESP32 virtual v1.2: <code>PAN_SIGN_HORARIO = +1</code>, inclinación
+limitada de −15° a +75°.</li>
+<li>Constructor v1.3 (inserta el script v1.2).</li>
+<li>Cliente v1.2: el cliente v1.1 usaba el sentido nuevo contra un
+modelo construido con el sentido viejo, así que <code>ir_a</code>
+divergía. Además, el escaneo por defecto (5580 puntos) no mostraba
+avance. La v1.2 autodetecta el sentido, muestra progreso y guarda lo
+medido con Ctrl+C.</li>
+</ul>
+<p><strong>Pruebas:</strong> En el banco, con el script viejo el sentido
+se corrige solo y el escaneo termina.<br />
+<strong>Estado:</strong> DONE.</p>
+<h2
+id="log-0007--velocidad-de-adquisición-y-escena-grande-con-minipi">LOG-0007
+— Velocidad de adquisición y escena grande con MiniPI</h2>
+<p><strong>Fecha:</strong> 11/12/2026<br />
+<strong>Pedido:</strong> Evaluar si la velocidad de adquisición simulada
+respeta los límites reales, y diseñar una escena grande con paredes y un
+robot tipo MiniPI (UTN‑FRBA) que haga un camino preestablecido a baja
+velocidad.<br />
+<strong>Hallazgos:</strong> El equipo real con el firmware actual hace
+~0,25 med/s por los <code>delay(1000)</code> del <code>loop()</code>
+(H‑15). Sin ellos, haría ~37 med/s con pasos de 2°. El TFMini‑S (1000
+Hz) no es el límite. La simulación v1.2 no coincidía con ninguno de los
+dos casos (~10 med/s). Nuevos hallazgos H‑15 a H‑18.<br />
+<strong>Trabajo:</strong></p>
+<ul>
+<li>ESP32 virtual v1.3 con modelo de tiempos y perfiles.</li>
+<li>Cliente v1.3: encadenado, métricas de velocidad,
+<code>--repetir</code>, corrección de una espera de 50 ms.</li>
+<li>Constructor v1.4: dt = 5 ms, tiempo real,
+<code>--escena-grande</code>.</li>
+<li><code>minipi_recorrido_v1.0.lua</code>.</li>
+<li>Banco de pruebas v1.2.</li>
+<li>SIM‑004, SIM‑002 v1.2, README v1.1.</li>
+</ul>
+<p><strong>Pruebas:</strong> Detalle en SIM‑004, sección 7:</p>
+<ul>
+<li>35 ms por punto con dt = 5 ms, contra 27 ms estimados para el equipo
+real;</li>
+<li>3,64 s por punto con el perfil actual;</li>
+<li>MiniPI detectado y seguido en tres barridos.</li>
+</ul>
+<p><strong>Estado:</strong> TESTING: falta ejecutar el constructor v1.4
+en CoppeliaSim EDU.</p>
+<h2 id="log-0008--no-aparecían-el-salón-ni-el-minipi">LOG-0008 — No
+aparecían el salón ni el MiniPI</h2>
+<p><strong>Fecha:</strong> 10/12/2026<br />
+<strong>Problema:</strong> En CoppeliaSim sólo estaba el LIDAR. En la
+carpeta se había guardado <code>GIAR_LIDAR_Virtual_v1.1.ttm</code> pero
+ninguna escena, así que el constructor v1.4 había corrido sin
+<code>--escena-grande</code>.<br />
+<strong>Trabajo:</strong> Constructor v1.5 con
+<code>--solo-escena grande|prueba</code>, para agregar el entorno a la
+escena abierta, y con un resumen de objetos y errores por parte. Desde
+v1.6 la escena grande es la opción por defecto.<br />
+<strong>Estado:</strong> DONE.</p>
+<h2
+id="log-0009--correa-gt2-escena-de-10--10-m-minipi-real-panel-de-motores-y-nube-en-vivo">LOG-0009
+— Correa GT2, escena de 10 × 10 m, MiniPI real, panel de motores y nube
+en vivo</h2>
+<p><strong>Fecha:</strong> 11/12/2026<br />
+<strong>Pedido:</strong></p>
+<ul>
+<li>correa dentada animada; pulsador, botón y LED; algunos colores;</li>
+<li>escena grande por defecto de 10 × 10 m con paredes de 1,8 m sin
+techo y el LIDAR al centro;</li>
+<li>columnas, mesa, silla, pino, pelota, cubo y el MiniPI con su forma
+real;</li>
+<li>panel con flechas para los dos motores;</li>
+<li>nube 3D en vivo en el cliente.</li>
+</ul>
+<p><strong>Trabajo:</strong> Detalle en SIM‑005.</p>
+<ul>
+<li>constructor v1.6;</li>
+<li>ESP32 virtual v1.4 (correa y panel simUI);</li>
+<li><code>minipi_recorrido_v1.1.lua</code>;</li>
+<li>cliente v1.4 (vista en vivo);</li>
+<li>banco v1.3 (nueva escena).</li>
+</ul>
+<p>Las formas se tomaron de fotogramas de los videos del usuario.<br />
+<strong>Pruebas:</strong> Detalle en SIM‑005, sección 7:</p>
+<ul>
+<li>largo de la correa: 281,9 mm (GT2 de 280 mm);</li>
+<li>panel y animación probados con simUI imitado;</li>
+<li>3346 mediciones en vivo a 186 med/s en el banco.</li>
+</ul>
+<p><strong>Estado:</strong> TESTING: falta ejecutarlo en CoppeliaSim
+EDU.</p>
+</body>
+</html>

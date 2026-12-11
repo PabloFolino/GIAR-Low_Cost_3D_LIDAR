@@ -1,0 +1,100 @@
+# GIAR Low Cost 3D LiDAR — Bitácora de trabajo de la simulación
+
+**Código:** GIAR-LIDAR-CHA-001  
+**Versión:** 1.2  
+**Fecha de apertura:** 10/12/2026  
+**Última actualización:** 11/12/2026  
+**Estado:** LIDAR virtual probado en CoppeliaSim EDU. Modelo de tiempos y escena grande probados en el banco; falta probarlos en CoppeliaSim.
+
+## Control de versiones
+
+| Versión | Fecha | Cambios | Estado |
+|---|---|---|---|
+| 1.0 | 10/12/2026 | LOG-0001 a LOG-0004: análisis, mallas, ESP32 virtual, cliente, constructor y documentación. | Registro inicial |
+| 1.1 | 10/12/2026 | LOG-0005: el constructor quedaba colgado sin conexión; versión 1.1 con diagnóstico. | Corrección |
+| 1.2 | 11/12/2026 | LOG-0006: sentido de giro, límites de inclinación y cliente que no terminaba. LOG-0007: velocidad de adquisición y escena grande con MiniPI. | Avance |
+
+# Registro
+
+## LOG-0001 — Análisis del repositorio
+
+**Fecha:** 10/12/2026  
+**Área:** Ingeniería inversa / documentación  
+**Trabajo:** Lectura de `main.cpp`, de los planos PDF, de las hojas de datos y del ensamble STEP *Conjunto V3.0* (96 instancias con sus matrices). Relevamiento de dimensiones, transmisiones y protocolo. Se identificaron 14 hallazgos (H‑01 a H‑14).  
+**Archivos:** `Docs/SIM-001-GIAR-LIDAR_Analisis_Repositorio_v1.0.md/.html`  
+**Pruebas:** No aplica.  
+**Estado:** COMPLETED.
+
+## LOG-0002 — Mallas del gemelo digital
+
+**Trabajo:** Se transformaron 30 piezas STL al marco del modelo usando las matrices del STEP (torreta y cabezal) y las coordenadas Rhino (base). Se alinearon por la traba del rulemán y se simplificaron de unos 1,3 M a 118 k triángulos.  
+**Archivos:** `tools/build_meshes_v1.0.py`, `CoppeliaSim/meshes/*`  
+**Pruebas:** Render de verificación (`Docs/Figuras/ensamble_mallas_v1.0.png`). El eje de inclinación coincide con el eje del micromotor y con los rulemanes (z = 138 mm).  
+**Estado:** COMPLETED.
+
+## LOG-0003 — ESP32 virtual y cliente Python
+
+**Trabajo:** Script Lua con servidor TCP y el protocolo del firmware (FIFO, movimientos bloqueantes, codificación ×255), más las extensiones v1.0. Cliente Python con transportes TCP y serie, escaneo y nube 3D. Banco de pruebas que ejecuta el mismo Lua sin CoppeliaSim.  
+**Archivos:** `CoppeliaSim/scripts/esp32_virtual_v1.0.lua`, `Python/giar_lidar_client_v1.0.py`, `Python/tests/mock_coppelia_esp32_v1.0.py`  
+**Pruebas:** Medición, movimiento, estado, Hall, eco, modo compatible con texto y escaneo de 3120 puntos. La geometría medida coincide con la habitación de prueba con un error de pocos centímetros (ver SIM‑002 §8).  
+**Estado:** TESTING: falta la prueba dentro de CoppeliaSim.
+
+## LOG-0004 — Constructor del modelo CoppeliaSim
+
+**Trabajo:** Script ZeroMQ Remote API que crea la jerarquía, las juntas cinemáticas, el sensor de rayo, el NEMA17 con su polea de 20T, el script del ESP32 y la escena de prueba, y guarda `.ttm` y `.ttt`.  
+**Archivos:** `CoppeliaSim/scripts/build_giar_lidar_model_v1.0.py`  
+**Pruebas:** Ejecución completa contra una API simulada, sin errores. Pendiente en CoppeliaSim EDU.  
+**Estado:** TESTING.  
+**Próximo paso:** Ejecutar en la PC con CoppeliaSim EDU y registrar la versión usada.
+
+## LOG-0005 — El constructor queda colgado en la PC del usuario
+
+**Fecha:** 10/12/2026  
+**Área:** Constructor del modelo  
+**Problema:** Con CoppeliaSim abierto, `build_giar_lidar_model_v1.0.py` (venv con Python 3.14.2) no imprimía nada ni creaba objetos. La v1.0 no mostraba mensajes antes de conectar, y la ZeroMQ Remote API espera indefinidamente si nadie responde.  
+**Trabajo:** Nueva versión `build_giar_lidar_model_v1.1.py`, que:
+
+- muestra el progreso en 4 pasos;
+- verifica que el puerto 23000 esté abierto;
+- informa las versiones de pyzmq y Python;
+- corta la conexión a los 15 s (`--timeout`) con una lista de causas;
+- agrega la opción `--diagnostico`.
+
+Se agrega `requirements_v1.1.txt`, que incluye `pyzmq` y `cbor2` y explica qué hacer si falla la compilación de `cbor`.  
+**Pruebas:** Con el puerto cerrado da el error claro y sale con código 1. Con el puerto abierto pero sin respuesta corta a los 5 s y sale con código 2.  
+**Estado:** TESTING: falta ejecutarlo en la PC del usuario.
+
+## LOG-0006 — Sentido de giro, recorrido de inclinación y cliente que no terminaba
+
+**Fecha:** 10/12/2026  
+**Problema:** El usuario confirmó que DIR = 0 gira hacia el lado opuesto al NEMA17, que el giro es de 360° y que el micromotor recorre ~90°. Luego, `giar_lidar_client_v1.1.py` "no se detenía".  
+**Trabajo:**
+
+- ESP32 virtual v1.2: `PAN_SIGN_HORARIO = +1`, inclinación limitada de −15° a +75°.
+- Constructor v1.3 (inserta el script v1.2).
+- Cliente v1.2: el cliente v1.1 usaba el sentido nuevo contra un modelo construido con el sentido viejo, así que `ir_a` divergía. Además, el escaneo por defecto (5580 puntos) no mostraba avance. La v1.2 autodetecta el sentido, muestra progreso y guarda lo medido con Ctrl+C.
+
+**Pruebas:** En el banco, con el script viejo el sentido se corrige solo y el escaneo termina.  
+**Estado:** DONE.
+
+## LOG-0007 — Velocidad de adquisición y escena grande con MiniPI
+
+**Fecha:** 11/12/2026  
+**Pedido:** Evaluar si la velocidad de adquisición simulada respeta los límites reales, y diseñar una escena grande con paredes y un robot tipo MiniPI (UTN‑FRBA) que haga un camino preestablecido a baja velocidad.  
+**Hallazgos:** El equipo real con el firmware actual hace ~0,25 med/s por los `delay(1000)` del `loop()` (H‑15). Sin ellos, haría ~37 med/s con pasos de 2°. El TFMini‑S (1000 Hz) no es el límite. La simulación v1.2 no coincidía con ninguno de los dos casos (~10 med/s). Nuevos hallazgos H‑15 a H‑18.  
+**Trabajo:**
+
+- ESP32 virtual v1.3 con modelo de tiempos y perfiles.
+- Cliente v1.3: encadenado, métricas de velocidad, `--repetir`, corrección de una espera de 50 ms.
+- Constructor v1.4: dt = 5 ms, tiempo real, `--escena-grande`.
+- `minipi_recorrido_v1.0.lua`.
+- Banco de pruebas v1.2.
+- SIM‑004, SIM‑002 v1.2, README v1.1.
+
+**Pruebas:** Detalle en SIM‑004, sección 7:
+
+- 35 ms por punto con dt = 5 ms, contra 27 ms estimados para el equipo real;
+- 3,64 s por punto con el perfil actual;
+- MiniPI detectado y seguido en tres barridos.
+
+**Estado:** TESTING: falta ejecutar el constructor v1.4 en CoppeliaSim EDU.

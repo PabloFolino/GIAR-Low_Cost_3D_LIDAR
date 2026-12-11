@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Protocolo de comunicación PC ↔ ESP32 (real y virtual) v1.0</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Protocolo de comunicación PC
+↔︎ ESP32 (real y virtual) v1.0</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual"
+id="toc-giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual">GIAR
+Low Cost 3D LiDAR — Protocolo de comunicación PC ↔︎ ESP32 (real y
+virtual)</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-transporte" id="toc-1-transporte">1. Transporte</a></li>
+<li><a href="#2-formato-de-trama" id="toc-2-formato-de-trama">2. Formato
+de trama</a>
+<ul>
+<li><a href="#21-valores-de-16-bits-hallazgo-h01"
+id="toc-21-valores-de-16-bits-hallazgo-h01">2.1 Valores de 16 bits
+(hallazgo H‑01)</a></li>
+</ul></li>
+<li><a href="#3-comandos-del-lidar-disp--01"
+id="toc-3-comandos-del-lidar-disp--01">3. Comandos del LIDAR (DISP =
+01)</a>
+<ul>
+<li><a href="#31-respuesta-de-medición"
+id="toc-31-respuesta-de-medición">3.1 Respuesta de medición</a></li>
+</ul></li>
+<li><a href="#4-comandos-de-motores-disp--02"
+id="toc-4-comandos-de-motores-disp--02">4. Comandos de motores (DISP =
+02)</a>
+<ul>
+<li><a href="#41-extensión-v10-estado-del-motor-respuesta-a-0201"
+id="toc-41-extensión-v10-estado-del-motor-respuesta-a-0201">4.1
+EXTENSIÓN v1.0: estado del motor (respuesta a 02/01)</a></li>
+<li><a href="#42-extensión-v10-fin-de-movimiento-después-de-0206"
+id="toc-42-extensión-v10-fin-de-movimiento-después-de-0206">4.2
+EXTENSIÓN v1.0: fin de movimiento (después de 02/06)</a></li>
+</ul></li>
+<li><a href="#5-extensión-v10-sensores-hall-disp--04-y-05"
+id="toc-5-extensión-v10-sensores-hall-disp--04-y-05">5. EXTENSIÓN v1.0:
+sensores Hall (DISP = 04 y 05)</a></li>
+<li><a href="#6-convenciones-geométricas"
+id="toc-6-convenciones-geométricas">6. Convenciones geométricas</a></li>
+<li><a
+href="#7-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual"
+id="toc-7-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual">7.
+Cambios sugeridos al firmware para igualar al LIDAR virtual</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual">GIAR
+Low Cost 3D LiDAR — Protocolo de comunicación PC ↔︎ ESP32 (real y
+virtual)</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-003<br />
+<strong>Versión:</strong> 1.0<br />
+<strong>Fecha:</strong> 10/12/2026<br />
+<strong>Estado:</strong> Protocolo del firmware actual documentado y
+extensiones v1.0 implementadas en el LIDAR virtual. Las extensiones
+todavía no están en el firmware real.<br />
+<strong>Alcance:</strong> Formato de trama, comandos, respuestas,
+codificación numérica y transporte (UART por USB en el equipo real, TCP
+en el virtual).</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>10/12/2026</td>
+<td>Documentación del protocolo de <code>Software/src/main.cpp</code> y
+definición de las extensiones v1.0 (estado de motor, fin de movimiento,
+sensores Hall).</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li><strong>FIRMWARE:</strong> comportamiento del <code>main.cpp</code>
+actual, reproducido por el LIDAR virtual.</li>
+<li><strong>EXTENSIÓN v1.0:</strong> trama nueva, implementada sólo en
+el LIDAR virtual (<code>CFG.EXTENSIONS = true</code>). Se propone
+incorporarla al firmware.</li>
+<li>Todos los valores se escriben en hexadecimal salvo que se indique
+otra cosa.</li>
+</ul>
+<h1 id="1-transporte">1. Transporte</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Equipo</th>
+<th>Canal</th>
+<th>Parámetros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LIDAR real</td>
+<td>UART0 del ESP32 por USB</td>
+<td>115200 bps, 8N1</td>
+</tr>
+<tr class="even">
+<td>LIDAR virtual</td>
+<td>TCP, el script de CoppeliaSim actúa como servidor</td>
+<td><code>0.0.0.0:5005</code> por defecto (<code>CFG.HOST</code>,
+<code>CFG.PORT</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>El flujo de bytes es <strong>idéntico</strong> en ambos casos. El
+cliente sólo cambia el transporte (<code>--serial COM5</code> o
+<code>--tcp 127.0.0.1:5005</code>). Por la UART real también llega texto
+de depuración (<code>LABEL_ON_*</code>). El LIDAR virtual lo imita si
+<code>CFG.DEBUG_TEXT = true</code>. El cliente separa texto y tramas
+buscando <code>59 59</code> y validando longitud y checksum.</p>
+<h1 id="2-formato-de-trama">2. Formato de trama</h1>
+<pre><code>59 59 | LONG | DISP | CMD | DATOS (0..n) | CHK</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59</code></td>
+<td>Encabezado</td>
+</tr>
+<tr class="even">
+<td><code>LONG</code></td>
+<td>Cantidad total de bytes de la trama, incluidos el encabezado y el
+checksum (máximo 15 en recepción)</td>
+</tr>
+<tr class="odd">
+<td><code>DISP</code></td>
+<td>01 LIDAR · 02 motores · 04 Hall de giro (ext.) · 05 Hall de
+inclinación (ext.)</td>
+</tr>
+<tr class="even">
+<td><code>CMD</code></td>
+<td>Comando</td>
+</tr>
+<tr class="odd">
+<td><code>CHK</code></td>
+<td>Suma de todos los bytes anteriores, módulo 256</td>
+</tr>
+</tbody>
+</table>
+<h2 id="21-valores-de-16-bits-hallazgo-h01">2.1 Valores de 16 bits
+(hallazgo H‑01)</h2>
+<p>Se envían en el orden <code>LL HH</code>. El firmware actual los
+<strong>decodifica como <code>HH × 255 + LL</code></strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Modo (<code>CFG.DECODE_MODE</code> / <code>--modo</code>)</th>
+<th>Decodificación</th>
+<th>Ejemplo: 3200 pulsos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>firmware</code> (por defecto)</td>
+<td><code>HH*255 + LL</code></td>
+<td><code>8C 0C</code></td>
+</tr>
+<tr class="even">
+<td><code>estandar</code></td>
+<td><code>HH*256 + LL</code></td>
+<td><code>80 0C</code></td>
+</tr>
+</tbody>
+</table>
+<p>Las <strong>respuestas</strong> del ESP32 (distancia, intensidad,
+temperatura y los campos de las extensiones) siempre usan
+<code>HH*256 + LL</code>, porque el firmware las arma con
+<code>&amp; 0xFF</code> y <code>&gt;&gt; 8</code>. Los números de 32
+bits de las extensiones son enteros con signo en complemento a dos, con
+el byte menos significativo primero.</p>
+<h1 id="3-comandos-del-lidar-disp--01">3. Comandos del LIDAR (DISP =
+01)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Envío</th>
+<th>Acción</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><code>59 59 06 01 01 BA</code></td>
+<td>Medición simple</td>
+<td><code>59 59 0C 01 01 DL DH IL IH TL TH CHK</code> (ver 3.1)</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><code>59 59 06 01 02 BB</code></td>
+<td>Reinicia el TFMini‑S</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td><code>59 59 08 01 03 LL HH CHK</code> (p. ej.
+<code>59 59 08 01 03 64 00 22</code> = 100 Hz)</td>
+<td>Muestras por segundo</td>
+<td>Eco: <code>59 59 08 01 03 LL HH CHK</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="31-respuesta-de-medición">3.1 Respuesta de medición</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Bytes</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DL DH</code></td>
+<td>Distancia en cm. <code>FF FF</code> (−1) indica que no hay blanco:
+fuera de 0,1 a 12 m o intensidad menor que 100</td>
+</tr>
+<tr class="even">
+<td><code>IL IH</code></td>
+<td>Intensidad de la señal (0 a 65000)</td>
+</tr>
+<tr class="odd">
+<td><code>TL TH</code></td>
+<td>Temperatura cruda del TFMini‑S: °C = valor/8 − 256 (25 °C = 2248 =
+<code>C8 08</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplo: <code>59 59 0C 01 01 FE 00 B0 13 C8 08 51</code> equivale a
+254 cm, intensidad 5040 y 25 °C.</p>
+<p><strong>Compatibilidad (H‑02):</strong> el firmware actual responde
+<code>59 59 0B 01 01 DL DH IL IH TL TH</code> (11 bytes, sin checksum).
+Con <code>CFG.LIDAR_FRAME_COMPAT = true</code> el LIDAR virtual responde
+igual. El cliente acepta las dos formas.</p>
+<h1 id="4-comandos-de-motores-disp--02">4. Comandos de motores (DISP =
+02)</h1>
+<p><code>M</code> selecciona el motor: <code>00</code> NEMA17 (giro de
+la torreta) y <code>01</code> micromotor (inclinación del cabezal).</p>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Envío</th>
+<th>Acción</th>
+<th>Respuesta FIRMWARE</th>
+<th>Respuesta EXTENSIÓN v1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><code>59 59 07 02 01 M CHK</code></td>
+<td>Estado del motor</td>
+<td>Sólo texto</td>
+<td>Trama de estado (4.1)</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><code>59 59 09 02 02 M LL HH CHK</code></td>
+<td><code>timeStep</code> en µs (pulso = 2 × timeStep; máximo 1000)</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>04</td>
+<td><code>59 59 08 02 04 M µP CHK</code></td>
+<td>Micropasos: 1, 2, 4, 8, 16, 32, 64 o 128</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="even">
+<td>05</td>
+<td><code>59 59 09 02 05 M LL HH CHK</code></td>
+<td>Corriente rms en mA (máximo 600)</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>06</td>
+<td><code>59 59 0A 02 06 M DIR LL HH CHK</code></td>
+<td>Mover <code>HHLL</code> pulsos. DIR 00 = HORARIO, 01 =
+ANTIHORARIO</td>
+<td>Ninguna</td>
+<td>Fin de movimiento (4.2)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplos en modo <code>firmware</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Trama</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 09 02 02 00 C8 00 87</code></td>
+<td>timeStep del NEMA17 = 200 µs</td>
+</tr>
+<tr class="even">
+<td><code>59 59 08 02 04 01 10 D1</code></td>
+<td>16 micropasos en el micromotor</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 09 02 05 00 91 01 54</code></td>
+<td>400 mA en el NEMA17</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0A 02 06 00 00 8C 0C 5C</code></td>
+<td>NEMA17, 3200 pulsos en sentido horario: 57,6° de la torreta</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0A 02 06 00 01 6E 4E 81</code></td>
+<td>NEMA17, 20 000 pulsos en sentido antihorario: una vuelta completa de
+la torreta</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0A 02 06 01 01 D0 0E A4</code></td>
+<td>Micromotor, 3778 pulsos en sentido antihorario: el haz sube
+36,0°</td>
+</tr>
+</tbody>
+</table>
+<p>Los movimientos son <strong>bloqueantes</strong>, igual que
+<code>pasosMotor()</code>: mientras un motor se mueve, los comandos
+siguientes esperan en la FIFO de 15 entradas.</p>
+<h2 id="41-extensión-v10-estado-del-motor-respuesta-a-0201">4.1
+EXTENSIÓN v1.0: estado del motor (respuesta a 02/01)</h2>
+<pre><code>59 59 17 02 01 M DIR µP TSL TSH RML RMH P0 P1 P2 P3 A0 A1 A2 A3 OCUP HALL CHK</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIR</code></td>
+<td>Última dirección ordenada</td>
+</tr>
+<tr class="even">
+<td><code>µP</code></td>
+<td>Micropasos vigentes</td>
+</tr>
+<tr class="odd">
+<td><code>TSL TSH</code></td>
+<td>timeStep en µs</td>
+</tr>
+<tr class="even">
+<td><code>RML RMH</code></td>
+<td>Corriente rms en mA</td>
+</tr>
+<tr class="odd">
+<td><code>P0..P3</code></td>
+<td>Posición acumulada en pulsos (int32), con los micropasos
+vigentes</td>
+</tr>
+<tr class="even">
+<td><code>A0..A3</code></td>
+<td>Ángulo del eje en milésimas de grado (int32). Positivo =
+antihorario</td>
+</tr>
+<tr class="odd">
+<td><code>OCUP</code></td>
+<td>1 si el motor se está moviendo</td>
+</tr>
+<tr class="even">
+<td><code>HALL</code></td>
+<td>Estado del Hall del eje (0 = imán detectado)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-extensión-v10-fin-de-movimiento-después-de-0206">4.2
+EXTENSIÓN v1.0: fin de movimiento (después de 02/06)</h2>
+<pre><code>59 59 0E 02 06 M DIR PL PH A0 A1 A2 A3 CHK</code></pre>
+<p>Se envía cuando termina el movimiento. <code>PL PH</code> son los
+pulsos ejecutados y <code>A0..A3</code> es el ángulo final del eje en
+milésimas de grado (int32).</p>
+<h1 id="5-extensión-v10-sensores-hall-disp--04-y-05">5. EXTENSIÓN v1.0:
+sensores Hall (DISP = 04 y 05)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Envío</th>
+<th>Sensor</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 06 04 01 BD</code></td>
+<td>Hall inferior: index del giro de la torreta</td>
+<td><code>59 59 07 04 01 S CHK</code></td>
+</tr>
+<tr class="even">
+<td><code>59 59 06 05 01 BE</code></td>
+<td>Hall superior: home de la inclinación</td>
+<td><code>59 59 07 05 01 S CHK</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>S = 00</code>: imán detectado (A3144 activo bajo).
+<code>S = 01</code>: libre. Ventana de detección de ±2°
+(<code>CFG.HALL_WINDOW_DEG</code>).</p>
+<h1 id="6-convenciones-geométricas">6. Convenciones geométricas</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Convención</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Marco del LIDAR</td>
+<td>Origen en el piso, sobre el eje de giro. Z hacia arriba. Con ambos
+ejes en 0 el haz apunta a +Y</td>
+</tr>
+<tr class="even">
+<td>Giro (NEMA17)</td>
+<td>Rotación sobre +Z. DIR 00 (HORARIO) gira en sentido horario visto
+desde arriba (ángulo negativo)</td>
+</tr>
+<tr class="odd">
+<td>Inclinación (micromotor)</td>
+<td>Rotación sobre +X, a 138 mm del piso. DIR 00 (HORARIO) baja el haz
+(ángulo negativo)</td>
+</tr>
+<tr class="even">
+<td>Grados por pulso (16 µP)</td>
+<td>Giro 0,018°; inclinación 0,009 529°</td>
+</tr>
+<tr class="odd">
+<td>Punto medido</td>
+<td><code>r = 0,0105 + d</code>; <code>y' = r·cos(incl)</code>;
+<code>z' = r·sin(incl)</code>; <code>x = −y'·sin(giro)</code>;
+<code>y = y'·cos(giro)</code>; <code>z = 0,138 + z'</code> (en
+metros)</td>
+</tr>
+</tbody>
+</table>
+<p>Los sentidos se ajustan con <code>CFG.PAN_SIGN_HORARIO</code> y
+<code>CFG.TILT_SIGN_HORARIO</code> en el script y con
+<code>SIGN_HORARIO</code> en el cliente, cuando se confirme el sentido
+real (pendiente P‑02).</p>
+<h1
+id="7-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual">7.
+Cambios sugeridos al firmware para igualar al LIDAR virtual</h1>
+<ol type="1">
+<li>Decodificar los valores de 16 bits como <code>HH*256 + LL</code>
+(<code>&lt;&lt; 8</code>) y usar <code>--modo estandar</code> en el
+cliente.</li>
+<li>Respuesta de medición: <code>datoTF[2] = 0x0C</code> y
+<code>Serial.write(datoTF, 12)</code>.</li>
+<li>Implementar las extensiones v1.0: estado binario (02/01), fin de
+movimiento (02/06) y lectura de los Hall (04/05).</li>
+<li>Separar el texto de depuración de las respuestas binarias, o
+desactivarlo (<code>LABEL_ON_* = 0</code>) cuando se usa el
+cliente.</li>
+<li>Quitar los <code>delay(1000)</code> del ciclo principal o
+reemplazarlos por un parpadeo sin bloqueo con
+<code>millis()</code>.</li>
+</ol>
+</body>
+</html>

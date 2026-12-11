@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Barrido embebido, detección de bordes y pozos, y nube para IA v1.0</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Barrido embebido, detección
+de bordes y pozos, y nube para IA v1.0</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--barrido-embebido-detección-de-bordes-y-pozos-y-nube-para-ia"
+id="toc-giar-low-cost-3d-lidar--barrido-embebido-detección-de-bordes-y-pozos-y-nube-para-ia">GIAR
+Low Cost 3D LiDAR — Barrido embebido, detección de bordes y pozos, y
+nube para IA</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-resumen-para-la-exposición"
+id="toc-1-resumen-para-la-exposición">1. Resumen para la
+exposición</a></li>
+<li><a href="#2-por-qué-un-barrido-embebido"
+id="toc-2-por-qué-un-barrido-embebido">2. Por qué un barrido
+embebido</a></li>
+<li><a href="#3-cálculos-de-enlace-memoria-y-tiempo"
+id="toc-3-cálculos-de-enlace-memoria-y-tiempo">3. Cálculos de enlace,
+memoria y tiempo</a>
+<ul>
+<li><a href="#31-enlace-serie-115200-bps-8n1--11-520-bytess"
+id="toc-31-enlace-serie-115200-bps-8n1--11-520-bytess">3.1 Enlace serie
+(115200 bps, 8N1 = 11 520 bytes/s)</a></li>
+<li><a href="#32-memoria-del-esp32" id="toc-32-memoria-del-esp32">3.2
+Memoria del ESP32</a></li>
+<li><a href="#33-velocidad-del-giro-en-continuo"
+id="toc-33-velocidad-del-giro-en-continuo">3.3 Velocidad del giro en
+continuo</a></li>
+<li><a href="#34-presupuesto-de-tiempo-para-no-caer-en-un-pozo"
+id="toc-34-presupuesto-de-tiempo-para-no-caer-en-un-pozo">3.4
+Presupuesto de tiempo para no caer en un pozo</a></li>
+</ul></li>
+<li><a href="#4-tramas-nuevas-resumen"
+id="toc-4-tramas-nuevas-resumen">4. Tramas nuevas (resumen)</a>
+<ul>
+<li><a href="#41-pseudocódigo-para-el-firmware-propuesta"
+id="toc-41-pseudocódigo-para-el-firmware-propuesta">4.1 Pseudocódigo
+para el firmware (propuesta)</a></li>
+</ul></li>
+<li><a href="#5-detección-de-bordes-y-pozos"
+id="toc-5-detección-de-bordes-y-pozos">5. Detección de bordes y
+pozos</a>
+<ul>
+<li><a href="#51-modelo-de-piso" id="toc-51-modelo-de-piso">5.1 Modelo
+de piso</a></li>
+<li><a href="#52-saltos-de-distancia"
+id="toc-52-saltos-de-distancia">5.2 Saltos de distancia</a></li>
+<li><a href="#53-zona-de-sombra" id="toc-53-zona-de-sombra">5.3 Zona de
+sombra</a></li>
+<li><a href="#54-regiones-y-conos-finos"
+id="toc-54-regiones-y-conos-finos">5.4 Regiones y conos finos</a></li>
+<li><a href="#55-resultado-medido" id="toc-55-resultado-medido">5.5
+Resultado medido</a></li>
+</ul></li>
+<li><a href="#6-propuestas-alternativas"
+id="toc-6-propuestas-alternativas">6. Propuestas alternativas</a>
+<ul>
+<li><a href="#61-cono-fino-pedido" id="toc-61-cono-fino-pedido">6.1 Cono
+fino (pedido)</a></li>
+<li><a href="#62-cortina-frontal-de-seguridad-recomendada-para-pozos"
+id="toc-62-cortina-frontal-de-seguridad-recomendada-para-pozos">6.2
+Cortina frontal de seguridad (recomendada para pozos)</a></li>
+<li><a href="#63-seguimiento-del-rumbo"
+id="toc-63-seguimiento-del-rumbo">6.3 Seguimiento del rumbo</a></li>
+<li><a href="#64-barrido-adaptativo" id="toc-64-barrido-adaptativo">6.4
+Barrido adaptativo</a></li>
+</ul></li>
+<li><a href="#7-nube-para-ia-y-navegación"
+id="toc-7-nube-para-ia-y-navegación">7. Nube para IA y navegación</a>
+<ul>
+<li><a href="#71-cadena-de-procesamiento"
+id="toc-71-cadena-de-procesamiento">7.1 Cadena de procesamiento</a></li>
+<li><a href="#72-lógica-difusa-de-transitabilidad"
+id="toc-72-lógica-difusa-de-transitabilidad">7.2 Lógica difusa de
+transitabilidad</a></li>
+<li><a href="#73-red-neuronal-propuesta"
+id="toc-73-red-neuronal-propuesta">7.3 Red neuronal (propuesta)</a></li>
+</ul></li>
+<li><a href="#8-reconstrucción-de-la-escena"
+id="toc-8-reconstrucción-de-la-escena">8. Reconstrucción de la
+escena</a></li>
+<li><a href="#9-pulsador-traba-y-led-según-rhino"
+id="toc-9-pulsador-traba-y-led-según-rhino">9. Pulsador, traba y LED
+según Rhino</a></li>
+<li><a href="#10-archivos" id="toc-10-archivos">10. Archivos</a></li>
+<li><a href="#11-pendientes" id="toc-11-pendientes">11.
+Pendientes</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--barrido-embebido-detección-de-bordes-y-pozos-y-nube-para-ia">GIAR
+Low Cost 3D LiDAR — Barrido embebido, detección de bordes y pozos, y
+nube para IA</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-006<br />
+<strong>Versión:</strong> 1.0<br />
+<strong>Fecha:</strong> 12/12/2026<br />
+<strong>Estado:</strong> Diseño implementado en el LIDAR virtual (ESP32
+virtual v1.5, cliente v1.5, percepción v1.0) y probado en el banco de
+pruebas con la escena de 10 × 10 m y un pozo. Falta implementarlo en el
+firmware real y probarlo en CoppeliaSim EDU.<br />
+<strong>Alcance:</strong> Tramas nuevas de barrido (resumen; el detalle
+byte a byte está en SIM‑003 v1.2 §7), cálculos de tiempo, enlace y
+memoria, algoritmo de bordes y pozos, mapa 2.5D, lógica difusa,
+propuesta de IA, reconstrucción de la escena y ubicación del pulsador y
+los LED según Rhino. Pensado también como material para una
+exposición.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>12/12/2026</td>
+<td>Primera versión.</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li><strong>Medido:</strong> resultado del banco de pruebas
+(<code>mock_coppelia_esp32_v1.4.py</code>), que ejecuta el mismo script
+Lua que CoppeliaSim con el modelo de tiempos de SIM‑004.</li>
+<li><strong>Calculado:</strong> cuenta a partir de hojas de datos y del
+firmware.</li>
+<li><strong>Propuesta:</strong> diseño todavía no implementado en el
+equipo real.</li>
+</ul>
+<h1 id="1-resumen-para-la-exposición">1. Resumen para la exposición</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Pregunta</th>
+<th>Respuesta corta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>¿Qué cambia?</td>
+<td>El ESP32 hace el barrido solo. La PC pide "barré esta zona" con 3
+tramas cortas y recibe los datos en bloques</td>
+</tr>
+<tr class="even">
+<td>¿Cuánto más rápido?</td>
+<td>De ~37 mediciones/s (mover y medir punto a punto, firmware
+optimizado) a **~930 mediciones/s** (barrido continuo a 1000 Hz).
+<strong>Medido</strong></td>
+</tr>
+<tr class="odd">
+<td>¿Cómo se buscan pozos?</td>
+<td>Barrido grueso hacia el piso → saltos de distancia y comparación con
+el piso esperado → cono fino sobre cada zona sospechosa → mapa 2.5D</td>
+</tr>
+<tr class="even">
+<td>¿Funciona?</td>
+<td>El pozo de 0,6 × 0,6 × 0,25 m de la escena se detectó de x −0,31 a
++0,31 m e y 0,91 a 1,60 m (real: ±0,30 m, 0,90 a 1,50 m) en 21 s, con un
+barrido de ±60° y un cono fino. Con la "cortina" frontal (§6.2) se
+detectó en <strong>0,7 s</strong>, con su ancho de ±0,30 m.
+<strong>Medido</strong></td>
+</tr>
+<tr class="odd">
+<td>¿Y la IA?</td>
+<td>La nube se convierte en un mapa de alturas y una transitabilidad
+difusa (0 a 1). Ese mapa es la entrada natural de una red neuronal o de
+un planificador. La misma información reconstruye la escena en
+CoppeliaSim</td>
+</tr>
+</tbody>
+</table>
+<p><img src="Figuras/barrido_continuo_1000hz_v1.0.png"
+alt="Barrido continuo de la escena de 10 × 10 m a 1000 Hz: 22 000 muestras en 23,6 s" /></p>
+<h1 id="2-por-qué-un-barrido-embebido">2. Por qué un barrido
+embebido</h1>
+<p>Hoy cada punto exige que la PC mande "mover" y "medir" y espere la
+respuesta. Aunque se quiten los <code>delay(1000)</code> (SIM‑004), cada
+punto paga el viaje por la UART, la espera de la trama del TFMini‑S y el
+arranque del motor. El TFMini‑S, en cambio, entrega hasta 1000
+mediciones por segundo por su cuenta. La solución es que el ESP32:</p>
+<ol type="1">
+<li>reciba una sola vez la zona a barrer y la forma de entregar los
+datos;</li>
+<li>mueva los <strong>dos motores a la vez</strong> (grilla) o el giro a
+<strong>velocidad constante</strong> mientras lee el TFMini‑S al vuelo
+(continuo);</li>
+<li>guarde cada muestra en un <strong>buffer</strong> y la transmita por
+<strong>bloques</strong>, cuando la PC los pide o apenas se llena cada
+bloque (<strong>en vivo</strong>).</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th>Modo</th>
+<th>Cómo mide</th>
+<th>Ventaja</th>
+<th>Velocidad medida</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Punto a punto (actual)</td>
+<td>PC: mover, medir, esperar</td>
+<td>Simple, compatible</td>
+<td>~37 med/s (firmware optimizado, paso de 2°)</td>
+</tr>
+<tr class="even">
+<td>Grilla embebida (MODO 00)</td>
+<td>ESP32: mueve ambos ejes, espera la próxima trama del TFMini‑S y
+mide</td>
+<td>Ángulo exacto en cada punto</td>
+<td>~29 med/s con paso de 2° y 100 Hz; ~205 med/s con paso de 0,25° y
+1000 Hz</td>
+</tr>
+<tr class="odd">
+<td>Continuo embebido (MODO 01)</td>
+<td>ESP32: el giro avanza a velocidad constante y cada trama del
+TFMini‑S se guarda con el ángulo interpolado</td>
+<td>Usa toda la frecuencia del sensor</td>
+<td><strong>~930 med/s a 1000 Hz</strong></td>
+</tr>
+<tr class="even">
+<td>Cono fino (CMD 07)</td>
+<td>Igual que grilla o continuo, pero sólo dentro de un cono</td>
+<td>Más definición donde importa</td>
+<td>~880 med/s continuo</td>
+</tr>
+</tbody>
+</table>
+<h1 id="3-cálculos-de-enlace-memoria-y-tiempo">3. Cálculos de enlace,
+memoria y tiempo</h1>
+<h2 id="31-enlace-serie-115200-bps-8n1--11-520-bytess">3.1 Enlace serie
+(115200 bps, 8N1 = 11 520 bytes/s)</h2>
+<p>Un bloque es una trama de hasta 254 bytes (240 de datos + 14 de
+encabezado). <strong>Calculado:</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>FMT</th>
+<th>Bytes por muestra (con encabezado)</th>
+<th>Muestras/s máximas en vivo</th>
+<th>¿Alcanza a 1000 Hz?</th>
+<th>¿Alcanza a 1200 Hz?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>02 (ángulos + D + I)</td>
+<td>8,47</td>
+<td>~1360</td>
+<td>Sí (74 % del enlace)</td>
+<td>Justo (88 %)</td>
+</tr>
+<tr class="even">
+<td>00 (D + I)</td>
+<td>4,23</td>
+<td>~2720</td>
+<td>Sí</td>
+<td>Sí</td>
+</tr>
+<tr class="odd">
+<td>01 (D)</td>
+<td>2,12</td>
+<td>~5440</td>
+<td>Sí</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<p>Por WiFi (TCP) el enlace deja de ser el límite.</p>
+<h2 id="32-memoria-del-esp32">3.2 Memoria del ESP32</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Buffer</th>
+<th>FMT 02</th>
+<th>FMT 00</th>
+<th>FMT 01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>256 KiB (virtual, <code>CFG.SCAN_BUFFER_BYTES</code>)</td>
+<td>32 768 muestras</td>
+<td>65 536</td>
+<td>131 072</td>
+</tr>
+<tr class="even">
+<td>96 KiB (recomendado en el ESP32 real con WiFi)</td>
+<td>12 288</td>
+<td>24 576</td>
+<td>49 152</td>
+</tr>
+</tbody>
+</table>
+<p>Si el barrido no entra en el buffer, el ACK responde ERR 02. En vivo
+no hace falta guardar todo: alcanza con un buffer circular de unos pocos
+bloques.</p>
+<h2 id="33-velocidad-del-giro-en-continuo">3.3 Velocidad del giro en
+continuo</h2>
+<p>El NEMA17 sin rampa pierde pasos por encima de ~600 pasos completos/s
+(SIM‑004, H‑18). Con la reducción 6,25:1 eso da <strong>≈ 172
+°/s</strong> de la torreta. Con timeStep = 100 µs y 16 µP el giro va a
+90 °/s. A 1000 Hz, la separación entre muestras es 0,09° (2,4 mm a 1,5
+m).</p>
+<h2 id="34-presupuesto-de-tiempo-para-no-caer-en-un-pozo">3.4
+Presupuesto de tiempo para no caer en un pozo</h2>
+<p>El robot avanza a velocidad <code>v</code>. El LIDAR ve el piso hasta
+una distancia <code>L</code> hacia adelante (depende de la altura
+<code>h</code> y de la inclinación más baja que no es rasante). Hace
+falta:</p>
+<pre><code>v · (T_barrido + T_proceso + T_comunicación) + d_frenado  &lt;  L</code></pre>
+<p>Con el LIDAR a h = 0,138 m (apoyado en el piso, como en la escena): a
+−15° el haz toca el piso a 0,50 m y a −4° a 1,96 m. Por debajo de ~4° el
+retorno es rasante y se pierde (§5.1). Montado sobre un robot a 0,30 m,
+a −8° llega a 2,1 m con buen ángulo.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Estrategia</th>
+<th>T_barrido</th>
+<th>Robot a 0,05 m/s (MiniPI)</th>
+<th>Robot a 0,30 m/s</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Barrido grueso ±60°, 9 filas, 1000 Hz (<code>bordes</code>)</td>
+<td>13 s</td>
+<td>avanza 0,65 m: <strong>justo</strong></td>
+<td>avanza 3,9 m: <strong>no alcanza</strong></td>
+</tr>
+<tr class="even">
+<td>Cortina frontal ±30° a una inclinación, ida y vuelta (§6.2)</td>
+<td>0,35 a 0,7 s</td>
+<td>0,02 a 0,04 m</td>
+<td>0,10 a 0,21 m: <strong>alcanza</strong> con L = 1 m</td>
+</tr>
+<tr class="odd">
+<td>Sector frontal ±30°, 4 filas (−12°, −9°, −6°, −4°)</td>
+<td>~2,8 s</td>
+<td>0,14 m</td>
+<td>0,84 m: alcanza si L &gt; 1 m</td>
+</tr>
+</tbody>
+</table>
+<p>T_proceso (análisis de 12 000 muestras en la PC): <strong>42 a 62 ms
+medidos</strong>. T_comunicación en vivo: un bloque cada 30 muestras (30
+ms a 1000 Hz).</p>
+<h1 id="4-tramas-nuevas-resumen">4. Tramas nuevas (resumen)</h1>
+<p>El detalle byte a byte, con ejemplos y checksums, está en
+<strong>SIM‑003 v1.2 §7</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Nombre</th>
+<th>Datos principales</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>03/01</td>
+<td>RANGO_GIRO</td>
+<td>INI, FIN, PASO (centésimas de grado)</td>
+</tr>
+<tr class="even">
+<td>03/02</td>
+<td>RANGO_INCL</td>
+<td>INI, FIN, PASO</td>
+</tr>
+<tr class="odd">
+<td>03/03</td>
+<td>INICIAR</td>
+<td>MODO (grilla/continuo), ENVIO (buffer/vivo), FMT (0/1/2), VEL (°/s)
+→ ACK con TOTAL y duración estimada</td>
+</tr>
+<tr class="even">
+<td>03/04</td>
+<td>ESTADO</td>
+<td>FASE, HECHOS, TOTAL, BLOQUES</td>
+</tr>
+<tr class="odd">
+<td>03/05</td>
+<td>BLOQUE</td>
+<td>Pedido (PC) y bloque de datos (ESP32)</td>
+</tr>
+<tr class="even">
+<td>03/06</td>
+<td>ABORTAR</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>03/07</td>
+<td>CONO</td>
+<td>Centro giro/incl, RADIO, PASO, OPC (vivo, continuo)</td>
+</tr>
+<tr class="even">
+<td>03/08</td>
+<td>FIN</td>
+<td>TOTAL, VÁLIDOS, T_ms</td>
+</tr>
+</tbody>
+</table>
+<p>Secuencia típica (en vivo):</p>
+<pre><code>PC → 59 59 0C 03 01 ...      rango de giro
+PC → 59 59 0C 03 02 ...      rango de inclinación
+PC → 59 59 0B 03 03 01 01 02 00 00 C7     iniciar continuo, en vivo, FMT 02
+ESP32 → 59 59 0E 03 03 00 ...             ACK: 12 006 puntos, ~13 s
+ESP32 → 59 59 FE 03 05 ...  (×400)        bloques de 30 muestras a medida que se miden
+ESP32 → 59 59 12 03 08 ...                FIN</code></pre>
+<p>Por buffer: después del ACK la PC consulta 03/04 cada 0,5 s y, al
+terminar, pide los bloques de a 8 (la FIFO del firmware admite 15
+comandos).</p>
+<h2 id="41-pseudocódigo-para-el-firmware-propuesta">4.1 Pseudocódigo
+para el firmware (propuesta)</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// loop() sin delay(): atiende la UART0 y avanza el barrido sin bloquear</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>barrido<span class="op">.</span>fase <span class="op">==</span> MIDIENDO<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>barrido<span class="op">.</span>modo <span class="op">==</span> CONTINUO<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fila_terminada<span class="op">())</span> <span class="op">{</span> mover_incl_a<span class="op">(</span>siguiente_fila<span class="op">);</span> arrancar_giro<span class="op">(</span>vel<span class="op">,</span> sentido_alterno<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>tfmini_trama_lista<span class="op">())</span> <span class="op">{</span>                       <span class="co">// ISR de UART2 a 1000 Hz</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">int16_t</span> g <span class="op">=</span> angulo_giro_actual<span class="op">();</span>               <span class="co">// contador de pulsos del timer</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      guardar<span class="op">(</span>g<span class="op">,</span> incl_actual<span class="op">,</span> dist<span class="op">,</span> intensidad<span class="op">);</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="op">(</span>envio_vivo <span class="op">&amp;&amp;</span> bloque_lleno<span class="op">())</span> enviar_bloque_DMA<span class="op">();</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span>                                           <span class="co">// GRILLA</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>motores_moviendo<span class="op">())</span> <span class="op">{</span> esperar_trama<span class="op">();</span> guardar<span class="op">(...);</span> mover_ambos_a<span class="op">(</span>siguiente_punto<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Los pulsos de los dos motores se generan con timers (o el periférico
+RMT/MCPWM del ESP32), no con <code>delayMicroseconds()</code>, para
+poder medir mientras se mueven.</p>
+<h1 id="5-detección-de-bordes-y-pozos">5. Detección de bordes y
+pozos</h1>
+<p>Implementado en <code>Python/giar_percepcion_v1.0.py</code> y usado
+por <code>giar_lidar_client_v1.5.py bordes</code>.</p>
+<h2 id="51-modelo-de-piso">5.1 Modelo de piso</h2>
+<p>Si el haz baja con inclinación <code>t &lt; 0</code> desde la altura
+<code>h</code>, el piso plano debería aparecer a:</p>
+<pre><code>d_piso(t) = h / sin(−t) − 0,0105 m</code></pre>
+<p>Cada muestra se clasifica por la altura <code>z</code> del punto
+medido (umbral ±3 cm):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Clase</th>
+<th>Condición</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Piso</td>
+<td>|z| ≤ 0,03 m</td>
+<td>Transitable</td>
+</tr>
+<tr class="even">
+<td>Obstáculo</td>
+<td>0,03 &lt; z ≤ 0,5 m</td>
+<td>Algo que el robot puede chocar</td>
+</tr>
+<tr class="odd">
+<td>Alto</td>
+<td>z &gt; 0,5 m</td>
+<td>Pared o mueble alto</td>
+</tr>
+<tr class="even">
+<td><strong>Pozo</strong></td>
+<td>z &lt; −0,03 m, <strong>o</strong> distancia mayor que
+<code>d_piso + max(0,15 m; 6 %)</code> con inclinación ≤ −4°</td>
+<td>El haz pasó el nivel del piso, o llegó más lejos que el piso
+esperado: el piso falta</td>
+</tr>
+<tr class="odd">
+<td><strong>Sin retorno donde se esperaba piso</strong></td>
+<td><code>FF FF</code> con <code>d_piso</code> &lt; 4 m e inclinación ≤
+−4°</td>
+<td>Posible pozo profundo, escalera o material negro</td>
+</tr>
+</tbody>
+</table>
+<p>Con incidencia rasante (menos de ~4°) el TFMini‑S pierde el retorno
+del piso aunque el piso esté, así que esas muestras no se cuentan como
+pozo.</p>
+<h2 id="52-saltos-de-distancia">5.2 Saltos de distancia</h2>
+<p>En cada fila (misma inclinación) se comparan muestras vecinas. Hay
+<strong>borde</strong> si la distancia cambia más que
+<code>max(0,15 m; 6 % de d)</code> o si el retorno aparece o desaparece.
+El umbral está por encima del ruido del TFMini‑S (σ = 3 cm hasta 6 m,
+ver SIM‑002).</p>
+<h2 id="53-zona-de-sombra">5.3 Zona de sombra</h2>
+<p>El LIDAR casi nunca ve el fondo de un pozo: el haz pasa el borde
+cercano y pega en la pared lejana. Por eso, para cada muestra "pozo", se
+marca también el tramo del haz entre el cruce con z = 0
+(<code>d_piso</code>) y el punto medido. Así la región de riesgo empieza
+en el <strong>borde cercano</strong>, que es lo que importa para frenar.
+En el mapa esas celdas se marcan como pozo de profundidad desconocida
+(al menos 5 cm).</p>
+<h2 id="54-regiones-y-conos-finos">5.4 Regiones y conos finos</h2>
+<p>La segunda condición de "pozo" es la que detecta un pozo visto con
+poca inclinación: a −6° el haz cruza z = 0 a 1,31 m y pega en la pared
+lejana del pozo a 1,51 m, sólo 2 cm por debajo del piso, pero 20 cm más
+lejos que el piso esperado.</p>
+<p>Los puntos de riesgo se agrupan en celdas de 10 cm con vecindad de 8
+(componentes conexas). Para cada región se calcula el cono que la cubre
+con 10 cm de margen (radio entre 1,5° y 8°) y se lo barre con paso fino
+(0,3° por defecto) en modo continuo y en vivo.</p>
+<h2 id="55-resultado-medido">5.5 Resultado medido</h2>
+<p>Escena grande con el pozo de 0,6 × 0,6 × 0,25 m centrado en (0; 1,2)
+m, LIDAR en el origen a 1000 Hz:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Paso</th>
+<th>Muestras</th>
+<th>Tiempo</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Barrido grueso continuo ±60°, −15° a −3° cada 1,5°</td>
+<td>11 999</td>
+<td>12,9 s</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>2. Análisis</td>
+<td>—</td>
+<td>63 ms</td>
+<td>1 región "pozo" a 1,32 m</td>
+</tr>
+<tr class="odd">
+<td>3. Cono fino: centro +0,09°/−5,98°, radio 8°, paso 0,3°</td>
+<td>7 304</td>
+<td>8,3 s</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>4. Mapa 2.5D (celda 5 cm)</td>
+<td>19 305</td>
+<td>&lt; 0,5 s</td>
+<td>Pozo de x −0,31 a +0,31 m e y <strong>0,91</strong> a 1,60 m (real:
+±0,30 m, 0,90 a 1,50 m). Pared a 5,0 m como obstáculo</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>21,4 s</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>El borde cercano, que es el que importa para frenar, sale con 1 cm de
+error. El borde lejano sale 0,10 m más allá porque la zona de sombra
+(§5.3) llega hasta donde el haz pegó en la pared del pozo.</p>
+<p><strong>Cortina frontal (§6.2), medida:</strong> una pasada continua
+a −6° de −30° a +30° a 170 °/s y 1000 Hz dejó 353 muestras en 0,69 s
+(incluido el movimiento al inicio). El análisis marcó el pozo de x −0,31
+a +0,30 m.</p>
+<p><img src="Figuras/cortina_frontal_pozo_v1.0.png"
+alt="Cortina frontal: una sola pasada a −6° detecta el pozo" /></p>
+<p><img src="Figuras/deteccion_pozo_mapa_v1.0.png"
+alt="Detección del pozo: mapa de alturas, clases y transitabilidad difusa" /></p>
+<h1 id="6-propuestas-alternativas">6. Propuestas alternativas</h1>
+<h2 id="61-cono-fino-pedido">6.1 Cono fino (pedido)</h2>
+<p>Ya implementado (CMD 07). El cono es un cono angular real: se mide el
+ángulo entre cada haz y la dirección central, no un rectángulo en
+giro/inclinación. Cerca de los polos de inclinación ensancha el giro
+automáticamente.</p>
+<h2 id="62-cortina-frontal-de-seguridad-recomendada-para-pozos">6.2
+Cortina frontal de seguridad (recomendada para pozos)</h2>
+<p>Para un robot en marcha conviene una <strong>línea</strong> delante
+del robot más que un cono: una sola fila de inclinación fija (por
+ejemplo −6°, el piso a 1,3 m) barrida en ida y vuelta ±30°. Con el modo
+continuo: <code>RANGO_INCL</code> con INI = FIN y
+<code>RANGO_GIRO</code> −30..+30. A 172 °/s cada pasada dura 0,35 s y
+deja ~350 muestras (medido: 353 muestras en 0,69 s incluyendo el
+movimiento al inicio). Un pozo aparece como un tramo con
+<code>z &lt; 0</code> o sin retorno, y una caída de distancia en la
+misma fila. Es la forma más rápida de detectar un pozo con este
+hardware. El barrido completo se usa sólo para mapear cada tanto.</p>
+<h2 id="63-seguimiento-del-rumbo">6.3 Seguimiento del rumbo</h2>
+<p>La cortina se centra en el rumbo del robot (giro = dirección de
+avance) y su inclinación se ajusta con la velocidad: más rápido, más
+lejos (<code>L = v·T + d_frenado</code>).</p>
+<h2 id="64-barrido-adaptativo">6.4 Barrido adaptativo</h2>
+<p>Después del barrido grueso, sólo se refinan las regiones con borde
+(§5.4). Es lo que hace <code>bordes</code>. Ahorra tiempo frente a un
+barrido fino completo: un barrido de ±60° de −15° a −3° con filas cada
+0,3° llevaría ~55 s; grueso + cono llevan 21 s.</p>
+<h1 id="7-nube-para-ia-y-navegación">7. Nube para IA y navegación</h1>
+<h2 id="71-cadena-de-procesamiento">7.1 Cadena de procesamiento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Etapa</th>
+<th>Implementado en v1.0</th>
+<th>Próximo paso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Limpieza</td>
+<td>Descarta <code>FF FF</code> e intensidad 0 (pero los usa para "sin
+retorno")</td>
+<td>Filtro de valores aislados (vecinos a menos de 5 cm)</td>
+</tr>
+<tr class="even">
+<td>2. Piso</td>
+<td>Modelo de piso plano a la altura conocida</td>
+<td>Ajuste de plano por RANSAC (robot inclinado, rampas)</td>
+</tr>
+<tr class="odd">
+<td>3. Mapa 2.5D</td>
+<td>Grilla de 5 cm: altura mínima, máxima y cantidad de puntos por
+celda; clases libre, obstáculo, pozo, desconocido</td>
+<td>Fusión de varios barridos con la odometría del robot</td>
+</tr>
+<tr class="even">
+<td>4. Transitabilidad</td>
+<td><strong>Lógica difusa</strong> (Sugeno de orden 0), §7.2. Un pozo
+bloquea siempre</td>
+<td>Ajustar las funciones de pertenencia con datos reales</td>
+</tr>
+<tr class="odd">
+<td>5. Aprendizaje</td>
+<td>Exporta CSV, JSON y PNG</td>
+<td>Red neuronal (§7.3)</td>
+</tr>
+<tr class="even">
+<td>6. Escena</td>
+<td>Cajas equivalentes en CoppeliaSim (§8)</td>
+<td>Mallas por reconstrucción de superficie</td>
+</tr>
+</tbody>
+</table>
+<h2 id="72-lógica-difusa-de-transitabilidad">7.2 Lógica difusa de
+transitabilidad</h2>
+<p>Entradas por celda: <strong>escalón</strong> (máxima diferencia de
+altura con las 8 vecinas), <strong>rugosidad</strong> (altura máxima
+menos mínima en la celda) y <strong>confianza</strong> (cantidad de
+mediciones).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Regla</th>
+<th>Salida</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Si escalón BAJO y rugosidad BAJA</td>
+<td>Transitable (1,0)</td>
+</tr>
+<tr class="even">
+<td>Si escalón MEDIO o rugosidad MEDIA</td>
+<td>Precaución (0,5)</td>
+</tr>
+<tr class="odd">
+<td>Si escalón ALTO o rugosidad ALTA</td>
+<td>Bloqueado (0,0)</td>
+</tr>
+<tr class="even">
+<td>Si hay pozo (regla de seguridad, con prioridad)</td>
+<td>Bloqueado (0,0)</td>
+</tr>
+</tbody>
+</table>
+<p>Funciones trapezoidales con el escalón máximo de 3 cm y la rugosidad
+máxima de 2 cm (ajustables). La salida se acerca a 0,5 cuando hay pocas
+mediciones (confianza baja). El resultado es un mapa de 0 a 1 que un
+planificador (A*, campos de potencial) usa directamente como costo.</p>
+<h2 id="73-red-neuronal-propuesta">7.3 Red neuronal (propuesta)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Opción</th>
+<th>Entrada</th>
+<th>Ventaja</th>
+<th>Datos para entrenar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CNN 2D sobre el mapa 2.5D</td>
+<td>Imagen de 3 canales (altura, rugosidad, confianza)</td>
+<td>Liviana, corre en una PC o un Raspberry Pi</td>
+<td>Generados en CoppeliaSim: escenas al azar con pozos, escalones y
+objetos, con la etiqueta exacta</td>
+</tr>
+<tr class="even">
+<td>PointNet / PointNet++</td>
+<td>Nube directa (x, y, z, intensidad)</td>
+<td>No pierde detalle por la grilla</td>
+<td>Igual</td>
+</tr>
+<tr class="odd">
+<td>Clasificador por muestra (MLP)</td>
+<td>(giro, inclinación, d, intensidad, d_piso, vecinos)</td>
+<td>Muy rápido, se puede llevar al ESP32</td>
+<td>Igual</td>
+</tr>
+</tbody>
+</table>
+<p>La ventaja del simulador es que la <strong>etiqueta es
+gratis</strong>: CoppeliaSim sabe qué objeto tocó cada rayo. Se propone
+agregar al script Lua un campo con el nombre del objeto detectado para
+generar datos de entrenamiento.</p>
+<h1 id="8-reconstrucción-de-la-escena">8. Reconstrucción de la
+escena</h1>
+<p><code>CoppeliaSim/scripts/reconstruir_escena_v1.0.py</code> lee el
+JSON del mapa (<code>cajas_escena</code>) y crea en CoppeliaSim, al
+costado de la escena original (x + 12 m), un piso, cajas azules para los
+obstáculos y cajas rojas semitransparentes para los pozos. Los objetos
+no son detectables por el rayo, así que no alteran mediciones nuevas.
+Permite comparar lo que "ve" el LIDAR con el ambiente real, y es el
+punto de partida para que una IA dibuje el entorno del robot.</p>
+<pre><code>python giar_lidar_client_v1.5.py --tcp 127.0.0.1:5005 barrido --modo continuo --giro -30 30 1 --incl -6 -6 1 --vel 170 --muestras 1000
+python giar_lidar_client_v1.5.py --tcp 127.0.0.1:5005 bordes --png bordes.png
+python CoppeliaSim/scripts/reconstruir_escena_v1.0.py bordes_giar_lidar_mapa.json</code></pre>
+<h1 id="9-pulsador-traba-y-led-según-rhino">9. Pulsador, traba y LED
+según Rhino</h1>
+<p>Medidas tomadas de las vistas de Rhino del 11/12/2026 (escala ~6,55
+px/mm sobre la cara frontal). Cierra el pendiente P‑10 de SIM‑005.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Ubicación (marco del LIDAR, mm)</th>
+<th>Modelo v1.7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pulsador rojo con aro blanco</td>
+<td>Cara plana +X, y = +25, z = 40</td>
+<td><code>Pulsador_Capuchon</code> Ø7,5 y <code>Pulsador_Aro</code>
+Ø10</td>
+</tr>
+<tr class="even">
+<td>Traba PUSH‑OPEN</td>
+<td>y = −1,5, z = 27, 15 × 15 mm</td>
+<td><code>Traba_Push_Open</code></td>
+</tr>
+<tr class="odd">
+<td>Ficha de alimentación 14‑20 V</td>
+<td>y = +23,4, z = 8,4, Ø10,7</td>
+<td><code>Ficha_Alimentacion_14_20V</code></td>
+</tr>
+<tr class="even">
+<td>Orificio</td>
+<td>y = −27, z = 10, Ø3</td>
+<td><code>Orificio_3mm</code></td>
+</tr>
+<tr class="odd">
+<td>Dos LED verdes de 5 mm</td>
+<td>Extremo redondeado (−X), lado +Y: (−37; 27; 48) y (−37; 27; 13)</td>
+<td><code>LED_Verde_Superior</code>,
+<code>LED_Verde_Inferior</code></td>
+</tr>
+<tr class="even">
+<td>Láser en 0/0</td>
+<td>Hacia +Y (adelante), cara de las lentes hacia el observador de la
+vista frontal</td>
+<td>Sin cambios: el modelo ya cumplía</td>
+</tr>
+</tbody>
+</table>
+<p>Se quitaron el conector USB y el LED rojo de la v1.6, que no están en
+el diseño.</p>
+<p><img src="Figuras/base_pulsador_leds_rhino_v1.0.png"
+alt="Ubicación del pulsador, la traba, la ficha y los LED" /></p>
+<h1 id="10-archivos">10. Archivos</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Archivo</th>
+<th>Versión</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CoppeliaSim/scripts/esp32_virtual_v1.5.lua</code></td>
+<td>1.5</td>
+<td>ESP32 virtual con extensión v2.0 y reglas del TFMini‑S</td>
+</tr>
+<tr class="even">
+<td><code>CoppeliaSim/scripts/build_giar_lidar_model_v1.7.py</code></td>
+<td>1.7</td>
+<td>Pulsador y LED según Rhino, pozo en la escena</td>
+</tr>
+<tr class="odd">
+<td><code>CoppeliaSim/scripts/reconstruir_escena_v1.0.py</code></td>
+<td>1.0</td>
+<td>Escena reconstruida desde el mapa</td>
+</tr>
+<tr class="even">
+<td><code>Python/giar_lidar_client_v1.5.py</code></td>
+<td>1.5</td>
+<td>Subcomandos <code>barrido</code>, <code>cono</code>,
+<code>bordes</code>, <code>mapa</code></td>
+</tr>
+<tr class="odd">
+<td><code>Python/giar_percepcion_v1.0.py</code></td>
+<td>1.0</td>
+<td>Bordes, pozos, mapa 2.5D, lógica difusa, cajas</td>
+</tr>
+<tr class="even">
+<td><code>Python/tests/mock_coppelia_esp32_v1.4.py</code></td>
+<td>1.4</td>
+<td>Banco de pruebas con el pozo</td>
+</tr>
+<tr class="odd">
+<td><code>Python/tests/verificar_protocolo_v1.0.py</code></td>
+<td>1.0</td>
+<td>Verificación de SIM‑003 (41 pruebas)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="11-pendientes">11. Pendientes</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Código</th>
+<th>Pendiente</th>
+<th>Responsable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P‑13</td>
+<td>Probar el barrido embebido en CoppeliaSim EDU (el banco de pruebas
+imita la API)</td>
+<td>Pablo</td>
+</tr>
+<tr class="even">
+<td>P‑14</td>
+<td>Implementar la extensión v2.0 en el firmware (timers para los
+pulsos, ISR de UART2, buffer)</td>
+<td>Equipo de firmware</td>
+</tr>
+<tr class="odd">
+<td>P‑15</td>
+<td>Definir la altura de montaje del LIDAR sobre el robot (cambia
+<code>--altura</code> y el alcance del piso)</td>
+<td>Pablo</td>
+</tr>
+<tr class="even">
+<td>P‑16</td>
+<td>Confirmar el sentido de DIR 00 de la inclinación (sigue P‑02)</td>
+<td>Pablo</td>
+</tr>
+<tr class="odd">
+<td>P‑17</td>
+<td>Agregar la etiqueta del objeto detectado en el Lua para generar
+datos de entrenamiento</td>
+<td>Simulación</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

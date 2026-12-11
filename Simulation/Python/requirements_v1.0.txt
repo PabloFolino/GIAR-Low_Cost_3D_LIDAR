@@ -1,0 +1,7 @@
+# GIAR Low Cost 3D LIDAR - Simulation - dependencias Python v1.0
+coppeliasim-zmqremoteapi-client   # constructor del modelo (build_giar_lidar_model_v1.0.py)
+numpy
+matplotlib                         # visualización 3D de la nube
+pyserial                           # LIDAR real por USB (--serial)
+lupa                               # banco de pruebas sin CoppeliaSim (tests/)
+# open3d                           # opcional: visor 3D más fluido

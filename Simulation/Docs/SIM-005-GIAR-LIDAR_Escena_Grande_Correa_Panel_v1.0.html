@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Correa GT2, escena de 10 × 10 m, MiniPI, panel de motores y nube en vivo v1.0</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Correa GT2, escena de 10 × 10
+m, MiniPI, panel de motores y nube en vivo v1.0</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--correa-gt2-escena-de-10--10-m-minipi-panel-de-motores-y-nube-en-vivo"
+id="toc-giar-low-cost-3d-lidar--correa-gt2-escena-de-10--10-m-minipi-panel-de-motores-y-nube-en-vivo">GIAR
+Low Cost 3D LiDAR — Correa GT2, escena de 10 × 10 m, MiniPI, panel de
+motores y nube en vivo</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-resumen-de-cambios" id="toc-1-resumen-de-cambios">1.
+Resumen de cambios</a></li>
+<li><a href="#2-correa-gt2" id="toc-2-correa-gt2">2. Correa GT2</a>
+<ul>
+<li><a href="#21-geometría" id="toc-21-geometría">2.1 Geometría</a></li>
+<li><a href="#22-animación" id="toc-22-animación">2.2 Animación</a></li>
+</ul></li>
+<li><a href="#3-escena-grande-por-defecto"
+id="toc-3-escena-grande-por-defecto">3. Escena grande (por
+defecto)</a></li>
+<li><a href="#4-minipi-con-su-forma-real"
+id="toc-4-minipi-con-su-forma-real">4. MiniPI con su forma real</a></li>
+<li><a href="#5-panel-de-control-de-los-motores"
+id="toc-5-panel-de-control-de-los-motores">5. Panel de control de los
+motores</a></li>
+<li><a href="#6-nube-3d-en-vivo-en-el-cliente"
+id="toc-6-nube-3d-en-vivo-en-el-cliente">6. Nube 3D en vivo en el
+cliente</a></li>
+<li><a href="#7-validación" id="toc-7-validación">7. Validación</a></li>
+<li><a href="#8-pendientes" id="toc-8-pendientes">8. Pendientes</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--correa-gt2-escena-de-10--10-m-minipi-panel-de-motores-y-nube-en-vivo">GIAR
+Low Cost 3D LiDAR — Correa GT2, escena de 10 × 10 m, MiniPI, panel de
+motores y nube en vivo</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-005<br />
+<strong>Versión:</strong> 1.0<br />
+<strong>Fecha:</strong> 11/12/2026<br />
+<strong>Estado:</strong> Implementado y probado en el banco de pruebas y
+con una imitación de la API de CoppeliaSim. Falta probarlo en
+CoppeliaSim EDU.<br />
+<strong>Alcance:</strong> Cambios pedidos el 10/12/2026 sobre el modelo,
+la escena, el control manual de los motores y el cliente Python.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>11/12/2026</td>
+<td>Primera versión: constructor v1.6, ESP32 virtual v1.4,
+<code>minipi_recorrido_v1.1.lua</code>, cliente v1.4, banco de pruebas
+v1.3.</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li>Las formas del LIDAR y del MiniPI se tomaron de
+<strong>fotogramas</strong> de los videos <code>lidar_small.mp4</code>
+(CAD del LIDAR) y <code>minipi.mp4</code> (MiniPI real). Lo que no se
+puede medir en una imagen figura como <strong>(estimado)</strong>.</li>
+<li>El diseño general del LIDAR en CoppeliaSim no cambia. Sólo se
+agregan los detalles pedidos.</li>
+</ul>
+<h1 id="1-resumen-de-cambios">1. Resumen de cambios</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Pedido</th>
+<th>Implementación</th>
+<th>Archivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correa dentada GT2 entre el eje del NEMA17 y la torreta,
+moviéndose</td>
+<td>140 segmentos de 2 mm (correa cerrada de 282 mm, GT2 280 comercial)
+animados según el giro</td>
+<td><code>build_giar_lidar_model_v1.6.py</code>,
+<code>esp32_virtual_v1.4.lua</code></td>
+</tr>
+<tr class="even">
+<td>Pulsador, botón y LEDs</td>
+<td>Pulsador rojo, conector USB y LED verde y rojo en la cara plana de
+la base (lado del NEMA17)</td>
+<td>constructor v1.6</td>
+</tr>
+<tr class="odd">
+<td>Colores</td>
+<td>Colores del CAD: base verde translúcida, polea 125T negra, aro cian,
+cubierta transparente, soportes amarillos, polea 20T amarilla, lentes
+azul y rojo del TFMini‑S</td>
+<td>constructor v1.6</td>
+</tr>
+<tr class="even">
+<td>Escena grande al generar el modelo</td>
+<td>Es la <strong>opción por defecto</strong>: 10 × 10 m, paredes de 1,8
+m, <strong>sin techo</strong>, LIDAR en el centro</td>
+<td>constructor v1.6</td>
+</tr>
+<tr class="odd">
+<td>Columnas, mesa, silla, pino, pelota, cubo</td>
+<td>Dos columnas Ø0,35 m, mesa de 1,4 × 0,8 m, silla con respaldo, pino
+de 1,6 m frente a la pared y = +5 m, pelota Ø0,4 m, cubo de 0,5 m</td>
+<td>constructor v1.6</td>
+</tr>
+<tr class="even">
+<td>MiniPI con su forma real, mismo tamaño y velocidad</td>
+<td>Carcasa azul con "ojos" de sonar, ruedas blancas de 5 rayos, chasis
+blanco, placa amarilla, PCB verde con batería LiPo y cables. 0,05
+m/s</td>
+<td>constructor v1.6, <code>minipi_recorrido_v1.1.lua</code></td>
+</tr>
+<tr class="odd">
+<td>Panel con flechas para mover los dos motores</td>
+<td>Ventana emergente <strong>"GIAR LIDAR virtual - motores"</strong> al
+dar Play</td>
+<td><code>esp32_virtual_v1.4.lua</code></td>
+</tr>
+<tr class="even">
+<td>El cliente grafica la nube 3D mientras escanea</td>
+<td>Nube en vivo <strong>por defecto</strong></td>
+<td><code>giar_lidar_client_v1.4.py</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="2-correa-gt2">2. Correa GT2</h1>
+<h2 id="21-geometría">2.1 Geometría</h2>
+<ul>
+<li>Polea 125T de la torreta: zona dentada entre z = 75 y 82 mm (medida
+en <code>Perfil_polea_2GT-125d-6mm.stl</code>). Diámetro primitivo 79,6
+mm.</li>
+<li>Polea 20T del NEMA17: diámetro primitivo 12,7 mm. Distancia entre
+centros 57,8 mm (SIM‑001, P‑01).</li>
+<li>La correa es abierta, de 6 mm de ancho, a z = 78,5 mm. Su largo
+calculado es <strong>281,9 mm ≈ 140 dientes</strong>. Coincide con la
+correa comercial <strong>GT2 de 280 mm</strong>, lo que confirma la
+distancia entre centros estimada en SIM‑001.</li>
+<li>La polea 20T del modelo se dibujó amarilla, con pestañas, cubo y una
+marca roja, sobre una prolongación del eje del NEMA17, como en el
+CAD.</li>
+</ul>
+<p><img src="Figuras/correa_minipi_v1.0.png"
+alt="Figura 1. Izquierda: recorrido de la correa calculado. Derecha: vista previa de las primitivas del MiniPI." /></p>
+<h2 id="22-animación">2.2 Animación</h2>
+<ul>
+<li>El constructor crea los segmentos <code>Correa_GT2_Seg_001</code> a
+<code>_140</code> dentro del dummy <code>Correa_GT2</code>. Los
+segmentos alternan negro y gris, y el primero es blanco, para que se vea
+el avance.</li>
+<li>El ESP32 virtual (<code>updateBelt()</code>) los ubica en cada paso
+a lo largo del recorrido, desplazados
+<code>ángulo de giro × R(125T)</code>. La correa avanza con la
+superficie de la polea grande, y la polea 20T gira 6,25 veces más. No
+son piezas dinámicas: no afectan a la física ni al TFMini‑S (no
+detectables).</li>
+<li><code>CFG.BELT_ANIM = false</code> desactiva la animación.</li>
+</ul>
+<h1 id="3-escena-grande-por-defecto">3. Escena grande (por defecto)</h1>
+<p><code>python build_giar_lidar_model_v1.6.py</code> construye el LIDAR
+y la escena, y guarda:</p>
+<ul>
+<li><code>models/GIAR_LIDAR_Virtual_v1.2.ttm</code></li>
+<li><code>scenes/GIAR_LIDAR_Escena_Grande_v1.1.ttt</code></li>
+</ul>
+<p><code>--escena-prueba</code> construye la habitación chica.
+<code>--sin-escena</code> construye sólo el LIDAR.
+<code>--solo-escena grande</code> agrega el entorno a la escena
+abierta.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Posición (centro) [m]</th>
+<th>Medidas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LIDAR</td>
+<td>(0, 0)</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Paredes</td>
+<td>x, y = ±5</td>
+<td>1,8 m de alto, 0,1 m de espesor, sin techo. Hueco de puerta de 1 m
+en x = −5 (y = 1..2)</td>
+</tr>
+<tr class="odd">
+<td>Columnas</td>
+<td>(3,0; −3,0) y (−3,5; 3,5)</td>
+<td>Ø0,35 × 1,8 m</td>
+</tr>
+<tr class="even">
+<td>Mesa</td>
+<td>(−2,8; −2,6)</td>
+<td>1,4 × 0,8 m, tapa a 0,75 m, cuatro patas</td>
+</tr>
+<tr class="odd">
+<td>Silla</td>
+<td>(−2,8; −1,85)</td>
+<td>Asiento 0,45 × 0,45 m a 0,45 m, respaldo hasta 0,92 m</td>
+</tr>
+<tr class="even">
+<td>Pino</td>
+<td>(−1,5; 4,4), frente a la pared y = +5</td>
+<td>Tronco Ø0,12 × 0,4 m y tres conos (Ø0,9 / 0,7 / 0,48 m). Alto 1,6
+m</td>
+</tr>
+<tr class="odd">
+<td>Pelota</td>
+<td>(1,8; −2,2)</td>
+<td>Ø0,4 m, roja</td>
+</tr>
+<tr class="even">
+<td>Cubo</td>
+<td>(−2,5; 1,2)</td>
+<td>0,5 m, amarillo</td>
+</tr>
+<tr class="odd">
+<td>MiniPI</td>
+<td>Rectángulo (1,5; 1,0) → (3,5; 1,0) → (3,5; 2,5) → (1,5; 2,5)</td>
+<td>100 × 100 × ~115 mm, 0,05 m/s</td>
+</tr>
+</tbody>
+</table>
+<p><img src="Figuras/escena_10x10_nube_en_vivo_v1.0.png"
+alt="Figura 2. Barrido completo de la escena con el cliente v1.4 (nube dibujada en vivo, captura final). Se ven las paredes sin techo, las columnas, la mesa, la silla, el pino, la pelota, el cubo y los anillos del piso." /></p>
+<p><strong>Pino frente a la pared:</strong> a cada inclinación, el haz
+corta la copa a un radio distinto. En la nube el pino aparece como
+anillos que se achican con la altura, delante de la pared y = 5 m. El
+modelo de la simulación es un rayo único. El TFMini‑S real tiene 2° de
+campo, así que en los bordes de la copa mezcla el pino con la pared y
+mide una distancia intermedia ("puntos fantasma"). La simulación no
+reproduce ese efecto.</p>
+<h1 id="4-minipi-con-su-forma-real">4. MiniPI con su forma real</h1>
+<p>Según los fotogramas de <code>minipi.mp4</code>:</p>
+<ul>
+<li>carcasa azul de 100 × 100 × 48 mm con dos transductores de sonar
+("ojos") y una abertura al frente;</li>
+<li>un número verde en el costado y orificios de ventilación;</li>
+<li>ruedas blancas grandes de 5 rayos a los costados, con cubo
+gris;</li>
+<li>chasis blanco con los motorreductores y rueda loca trasera;</li>
+<li>placa base amarilla;</li>
+<li>arriba, PCB verde con batería LiPo plateada, conector rojo, alarma
+azul y cables rojo y negro.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Valor</th>
+<th>Origen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Huella</td>
+<td>100 × 100 mm</td>
+<td>Paper MiniPI</td>
+</tr>
+<tr class="even">
+<td>Velocidad</td>
+<td>0,05 m/s, giro en el lugar 20°/s</td>
+<td>Igual que v1.0 (confirmado por el usuario)</td>
+</tr>
+<tr class="odd">
+<td>Alto total</td>
+<td>~115 mm</td>
+<td><strong>Estimado</strong> de los fotogramas</td>
+</tr>
+<tr class="even">
+<td>Ruedas</td>
+<td>Ø52 × 10 mm</td>
+<td><strong>Estimado</strong></td>
+</tr>
+<tr class="odd">
+<td>Trocha</td>
+<td>94 mm</td>
+<td><strong>Estimado</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Con 115 mm de alto, el robot sigue debajo del haz (138 mm). Para
+escanearlo:</p>
+<pre><code>python giar_lidar_client_v1.4.py --tcp 127.0.0.1:5005 escanear --giro -80 -25 0.5 --incl -4 0 0.5 --repetir 5 --salida minipi.ply</code></pre>
+<h1 id="5-panel-de-control-de-los-motores">5. Panel de control de los
+motores</h1>
+<p>Al dar <strong>Play</strong> aparece la ventana <strong>"GIAR LIDAR
+virtual - motores"</strong> (plugin simUI de CoppeliaSim):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>▲ Subir / ▼ Bajar</td>
+<td>Mueve la inclinación un paso hacia arriba o abajo</td>
+</tr>
+<tr class="even">
+<td>◄ Antihorario / Horario ►</td>
+<td>Mueve el giro un paso (visto desde arriba)</td>
+</tr>
+<tr class="odd">
+<td>Inicio 0° / 0°</td>
+<td>Vuelve los dos ejes a cero</td>
+</tr>
+<tr class="even">
+<td>Paso por clic</td>
+<td>0,5° / 1° / 5° / 15° / 45° / 90° (por defecto 5°)</td>
+</tr>
+<tr class="odd">
+<td>Medir distancia</td>
+<td>Una medición del TFMini‑S, mostrada en el panel</td>
+</tr>
+<tr class="even">
+<td>Etiquetas</td>
+<td>Ángulos actuales, última distancia y estado (libre / moviendo / en
+cola)</td>
+</tr>
+</tbody>
+</table>
+<p>Notas:</p>
+<ul>
+<li>Los comandos del panel entran en la <strong>misma FIFO</strong> que
+los de la UART, con el mismo modelo de tiempos (SIM‑004). Un clic sobre
+90° de giro tarda 1 s, igual que el equipo real.</li>
+<li>Las respuestas de los movimientos del panel <strong>no se
+envían</strong> al cliente TCP. Si un cliente está conectado, conviene
+no mover los motores desde el panel durante un escaneo.</li>
+<li><code>CFG.UI_PANEL = false</code> desactiva el panel. Si la
+instalación no tiene simUI, la consola lo indica y el resto funciona
+igual.</li>
+</ul>
+<h1 id="6-nube-3d-en-vivo-en-el-cliente">6. Nube 3D en vivo en el
+cliente</h1>
+<p><code>giar_lidar_client_v1.4.py escanear</code> abre una ventana 3D
+(matplotlib) y agrega los puntos mientras llegan:</p>
+<ul>
+<li>el título muestra la cantidad de puntos, el avance y las med/s;</li>
+<li>al terminar, la ventana queda abierta hasta cerrarla;</li>
+<li>con <code>--repetir N</code> se reutiliza la misma ventana;</li>
+<li><code>--sin-vivo</code> vuelve al comportamiento anterior (nube al
+final).</li>
+</ul>
+<p>Para no frenar la adquisición:</p>
+<ul>
+<li>se actualiza una sola colección de puntos;</li>
+<li>el intervalo de redibujo se ajusta solo, para que dibujar ocupe
+menos del 10 % del tiempo.</li>
+</ul>
+<p>En el banco, el barrido de 3346 puntos dio 186 med/s con la vista en
+vivo, contra 198 med/s sin ella.</p>
+<h1 id="7-validación">7. Validación</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Prueba</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constructor v1.6 con imitación de la API</td>
+<td>LIDAR + correa (140 segmentos, 281,9 mm) + pulsador/LED + escena +
+MiniPI: 213 primitivas, 2 scripts, sin errores ✔</td>
+</tr>
+<tr class="even">
+<td>Recorrido de la correa (Lua)</td>
+<td>Continuo: paso máximo igual al teórico en 2000 puntos ✔</td>
+</tr>
+<tr class="odd">
+<td>Panel (simUI imitado) + animación</td>
+<td>45° de giro y de inclinación desde el panel, medición de 197 cm en
+el panel; el segmento 1 se desplaza 31,4 mm (45° × 40 mm) ✔</td>
+</tr>
+<tr class="even">
+<td>Cliente v1.4 contra banco v1.3, escena grande</td>
+<td>3346 mediciones en 18 s con nube en vivo; paredes sin techo y
+objetos visibles ✔ (figura 2)</td>
+</tr>
+<tr class="odd">
+<td>Vista previa de las primitivas del MiniPI</td>
+<td>Proporciones correctas (figura 1) ✔</td>
+</tr>
+</tbody>
+</table>
+<p>Falta probarlo en CoppeliaSim. En particular: creación del cono
+(<code>primitiveshape_cone</code>), panel simUI, rendimiento de la
+animación de 140 segmentos y colores dentro de las formas agrupadas.</p>
+<h1 id="8-pendientes">8. Pendientes</h1>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Pendiente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P‑10</td>
+<td>Confirmar la ubicación del pulsador, del conector y de los LED. Se
+ubicaron en la cara plana del lado del NEMA17 según el CAD; el usuario
+mencionó un pulsador "atrás"</td>
+</tr>
+<tr class="even">
+<td>P‑11</td>
+<td>Confirmar el alto del MiniPI, el diámetro de rueda y la trocha
+(estimados de video)</td>
+</tr>
+<tr class="odd">
+<td>P‑12</td>
+<td>Si hace falta, modelar el campo de visión de 2° del TFMini‑S con
+varios rayos (puntos fantasma en bordes)</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

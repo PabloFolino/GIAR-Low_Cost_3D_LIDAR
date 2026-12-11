@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Análisis del repositorio para el LIDAR virtual v1.0</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Análisis del repositorio para
+el LIDAR virtual v1.0</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--análisis-del-repositorio-para-el-lidar-virtual"
+id="toc-giar-low-cost-3d-lidar--análisis-del-repositorio-para-el-lidar-virtual">GIAR
+Low Cost 3D LiDAR — Análisis del repositorio para el LIDAR virtual</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-fuentes-revisadas" id="toc-1-fuentes-revisadas">1.
+Fuentes revisadas</a></li>
+<li><a href="#2-arquitectura-del-equipo"
+id="toc-2-arquitectura-del-equipo">2. Arquitectura del equipo</a></li>
+<li><a href="#3-mecánica-y-dimensiones"
+id="toc-3-mecánica-y-dimensiones">3. Mecánica y dimensiones</a>
+<ul>
+<li><a href="#31-dimensiones-generales-marco-del-modelo-virtual"
+id="toc-31-dimensiones-generales-marco-del-modelo-virtual">3.1
+Dimensiones generales (marco del modelo virtual)</a></li>
+<li><a href="#32-posiciones-relevantes-tomadas-del-ensamble-v30"
+id="toc-32-posiciones-relevantes-tomadas-del-ensamble-v30">3.2
+Posiciones relevantes tomadas del ensamble V3.0</a></li>
+<li><a href="#33-transmisión-del-eje-de-giro"
+id="toc-33-transmisión-del-eje-de-giro">3.3 Transmisión del eje de
+giro</a></li>
+</ul></li>
+<li><a href="#4-motores-y-drivers" id="toc-4-motores-y-drivers">4.
+Motores y drivers</a>
+<ul>
+<li><a href="#41-nema17-42hb34f08ab06-eje-de-giro"
+id="toc-41-nema17-42hb34f08ab06-eje-de-giro">4.1 NEMA17 42HB34F08AB‑06
+(eje de giro)</a></li>
+<li><a
+href="#42-micromotor-paso-a-paso-5-v-con-reductor-1181-eje-de-inclinación"
+id="toc-42-micromotor-paso-a-paso-5-v-con-reductor-1181-eje-de-inclinación">4.2
+Micromotor paso a paso 5 V con reductor 118:1 (eje de
+inclinación)</a></li>
+<li><a
+href="#43-drivers-tmc2208-tmc2225-en-la-carpeta-de-hojas-de-datos"
+id="toc-43-drivers-tmc2208-tmc2225-en-la-carpeta-de-hojas-de-datos">4.3
+Drivers TMC2208 (TMC2225 en la carpeta de hojas de datos)</a></li>
+<li><a href="#44-resolución-y-velocidad-derivadas-16-micropasos"
+id="toc-44-resolución-y-velocidad-derivadas-16-micropasos">4.4
+Resolución y velocidad derivadas (16 micropasos)</a></li>
+</ul></li>
+<li><a href="#5-sensores" id="toc-5-sensores">5. Sensores</a>
+<ul>
+<li><a href="#51-tfminis-benewake" id="toc-51-tfminis-benewake">5.1
+TFMini‑S (Benewake)</a></li>
+<li><a href="#52-sensores-hall-a3144"
+id="toc-52-sensores-hall-a3144">5.2 Sensores Hall A3144</a></li>
+</ul></li>
+<li><a href="#6-firmware-del-esp32-softwaresrcmaincpp"
+id="toc-6-firmware-del-esp32-softwaresrcmaincpp">6. Firmware del ESP32
+(<code>Software/src/main.cpp</code>)</a>
+<ul>
+<li><a href="#61-asignación-de-pines-y-puertos"
+id="toc-61-asignación-de-pines-y-puertos">6.1 Asignación de pines y
+puertos</a></li>
+<li><a href="#62-ciclo-principal" id="toc-62-ciclo-principal">6.2 Ciclo
+principal</a></li>
+<li><a href="#63-protocolo-de-comandos-pc--esp32"
+id="toc-63-protocolo-de-comandos-pc--esp32">6.3 Protocolo de comandos
+(PC → ESP32)</a></li>
+</ul></li>
+<li><a href="#7-hallazgos-que-afectan-al-lidar-virtual"
+id="toc-7-hallazgos-que-afectan-al-lidar-virtual">7. Hallazgos que
+afectan al LIDAR virtual</a></li>
+<li><a href="#8-decisiones-para-el-lidar-virtual"
+id="toc-8-decisiones-para-el-lidar-virtual">8. Decisiones para el LIDAR
+virtual</a></li>
+<li><a href="#9-pendientes-de-confirmación"
+id="toc-9-pendientes-de-confirmación">9. Pendientes de
+confirmación</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--análisis-del-repositorio-para-el-lidar-virtual">GIAR
+Low Cost 3D LiDAR — Análisis del repositorio para el LIDAR virtual</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-001<br />
+<strong>Versión:</strong> 1.0<br />
+<strong>Fecha:</strong> 10/12/2026<br />
+<strong>Estado:</strong> Análisis completo; base de datos de diseño para
+el gemelo digital en CoppeliaSim EDU.<br />
+<strong>Alcance:</strong> Relevamiento de dimensiones, motores,
+transmisiones, sensores, firmware ESP32 y protocolo de comandos, con los
+hallazgos que afectan al LIDAR virtual.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>10/12/2026</td>
+<td>Primer relevamiento exhaustivo del repositorio
+<code>GIAR-Low_Cost_3D_LIDAR</code> (copia local).</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li><strong>Dato del repositorio:</strong> valor tomado de un archivo
+concreto (se indica la fuente).</li>
+<li><strong>Dato derivado:</strong> calculado a partir de datos del
+repositorio (se indica el cálculo).</li>
+<li><strong>Estimado:</strong> no figura en el repositorio; se adopta un
+valor razonable que debe confirmarse.</li>
+<li><strong>Hallazgo:</strong> diferencia entre documentos, o
+comportamiento del firmware que conviene revisar.</li>
+</ul>
+<h1 id="1-fuentes-revisadas">1. Fuentes revisadas</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Área</th>
+<th>Archivos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Firmware</td>
+<td><code>Software/src/main.cpp</code> (850 líneas),
+<code>Software/src/main copy.cpp</code>,
+<code>Software/platformio.ini</code> (ESP32 <code>esp32dev</code>,
+Arduino, 240 MHz), <code>Software/lib/TMCStepper-master</code></td>
+</tr>
+<tr class="even">
+<td>Documentación</td>
+<td><code>README.md</code>,
+<code>Documentation/GIAR_Low_Cost_3D_LIDAR_Engineering_Manual.md</code>,
+<code>Publications/LIDAR-Low_Cost/…Engineering_Manual.md</code>,
+<code>Documentation/Figures/Hardware_general.png</code></td>
+</tr>
+<tr class="odd">
+<td>Planos</td>
+<td><code>Documentation/Planos PDF LIDAR/*.pdf</code> (despiece 0.00 y
+planos 1.0 a 24.1, autor M. Pierpaoli Gazzo)</td>
+</tr>
+<tr class="even">
+<td>CAD</td>
+<td><code>Hardware/Part_desing/STL/Archivos STL - Pierpaoli/Conjunto V3.0 (plano).stp</code>
+(ensamble con posiciones), 40 STL por pieza, STL Rhino
+<code>Base_ver18</code>, <code>Apoya_base_ver19</code>,
+<code>Tapa_de_base_ver22</code>, <code>Traba_ruleman_ver21</code>,
+<code>cabezal</code>, 25 versiones
+<code>LIDAR_completo_verN.3dm</code></td>
+</tr>
+<tr class="odd">
+<td>Hojas de datos</td>
+<td><code>Hardware/DataSheet/</code>: NEMA17 42HB34F08AB, micromotor
+paso a paso 5 V con reductor, TFMini‑S, TMC2225 (manual), polea GT2 20
+dientes, dientes GT2, rulemán 696, sensor Hall A3144, fuente
+Mini560</td>
+</tr>
+</tbody>
+</table>
+<p>El ensamble STEP <strong>Conjunto V3.0 (plano)</strong> fue la fuente
+principal de posiciones: se leyeron sus 96 instancias
+(<code>NEXT_ASSEMBLY_USAGE_OCCURRENCE</code>) con las matrices de
+ubicación de cada pieza. La base fija proviene del modelo Rhino
+(versiones 18 a 22), porque el conjunto V3.0 sólo modela la torreta
+giratoria.</p>
+<h1 id="2-arquitectura-del-equipo">2. Arquitectura del equipo</h1>
+<p>El LIDAR 3D es un <strong>telémetro de un solo punto (TFMini‑S)
+montado sobre dos ejes</strong>:</p>
+<ol type="1">
+<li><strong>Eje de giro (pan, "movimiento en XY")</strong>: la torreta
+completa gira alrededor del eje vertical Z. La mueve un motor
+<strong>NEMA17</strong> ubicado en la base fija, mediante una correa
+<strong>GT2</strong> de una polea de <strong>20 dientes</strong> a una
+polea de <strong>125 dientes</strong> solidaria a la torreta.</li>
+<li><strong>Eje de inclinación (tilt, "movimiento en Z")</strong>: el
+cabezal cilíndrico que contiene el TFMini‑S gira alrededor de un eje
+horizontal (X del ensamble), apoyado en dos rulemanes. Lo mueve un
+<strong>micromotor paso a paso de 5 V con reductor 118:1</strong>,
+acoplado directo al eje del cabezal.</li>
+</ol>
+<p>El ESP32, los dos drivers TMC2208 y el micromotor viajan en la
+torreta; la alimentación y las señales pasan por un anillo deslizante de
+8 canales. Dos sensores Hall A3144 con imanes de neodimio dan las
+referencias (index / home) de cada eje.</p>
+<p><img src="Figuras/ensamble_mallas_v1.0.png"
+alt="Ensamble del modelo virtual armado con las mallas del repositorio (gris: base fija, azul: torreta, naranja: cabezal)" /></p>
+<h1 id="3-mecánica-y-dimensiones">3. Mecánica y dimensiones</h1>
+<h2 id="31-dimensiones-generales-marco-del-modelo-virtual">3.1
+Dimensiones generales (marco del modelo virtual)</h2>
+<p>Marco adoptado: origen en el piso, en el eje de giro de la torreta; Z
+hacia arriba; X hacia el lado del micromotor (y del NEMA17); Y es la
+dirección del haz con ambos ejes en cero.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Valor</th>
+<th>Tipo / fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Huella de la base fija</td>
+<td>125 × 100 mm (X −45…+80, Y −50…+50)</td>
+<td>Dato, STL Rhino <code>Apoya_base_ver19</code></td>
+</tr>
+<tr class="even">
+<td>Altura de la base fija (con tapa)</td>
+<td>86,7 mm</td>
+<td>Dato, <code>Tapa_de_base_ver22</code></td>
+</tr>
+<tr class="odd">
+<td>Diámetro de la torreta (base, cubierta)</td>
+<td>90 mm</td>
+<td>Dato, <code>Perfil base lidar</code>,
+<code>Perfil cubierta lidar</code></td>
+</tr>
+<tr class="even">
+<td>Altura de la cubierta</td>
+<td>35 mm</td>
+<td>Dato, plano 14.0</td>
+</tr>
+<tr class="odd">
+<td>Tapa de la torreta</td>
+<td>Ø 85 × 4 mm, cara superior a 125,7 mm</td>
+<td>Dato, plano 17.0 + STEP</td>
+</tr>
+<tr class="even">
+<td>Altura del eje de inclinación</td>
+<td><strong>138,0 mm</strong> sobre el piso (58,8 mm en el marco
+V3.0)</td>
+<td>Dato, STEP</td>
+</tr>
+<tr class="odd">
+<td>Distancia entre asientos de rulemanes del cabezal</td>
+<td>59,2 mm (x = ±29,6 mm)</td>
+<td>Dato, STEP</td>
+</tr>
+<tr class="even">
+<td>Cabezal (soporte LIDAR)</td>
+<td>tubo Ø 25 × 65,7 mm, eje en X</td>
+<td>Dato, plano 24.1</td>
+</tr>
+<tr class="odd">
+<td>TFMini‑S</td>
+<td>42 × 15 × 16 mm, cara frontal a 10,5 mm del eje de inclinación</td>
+<td>Dato, hoja de datos + STEP</td>
+</tr>
+<tr class="even">
+<td>Altura total</td>
+<td>151,5 mm</td>
+<td>Derivado</td>
+</tr>
+<tr class="odd">
+<td>Polea grande</td>
+<td>2GT, 125 dientes, Ø exterior 84,07 mm, alto 18,2 mm, paso angular
+2,88°</td>
+<td>Dato, plano 1.0</td>
+</tr>
+<tr class="even">
+<td>Rodamiento central</td>
+<td>Ø 68 × 15 mm</td>
+<td>Dato, STL</td>
+</tr>
+<tr class="odd">
+<td>Rulemanes del cabezal</td>
+<td>696ZZ (6 × 15 × 5 mm)</td>
+<td>Dato, <code>Ruleman_696.docx</code> (el STL mide 14 × 5)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Unión base fija ↔︎ torreta (estimado).</strong> Los modelos
+Rhino y V3.0 tienen orígenes distintos. Se alinearon haciendo coincidir
+la traba del rulemán (<code>Traba_ruleman_ver21</code> en Rhino con
+<code>Perfil traba ruleman</code> del V3.0). Así la polea de 125 dientes
+queda a ras de la tapa de la base (86,7 mm en ambos modelos), lo que
+confirma el criterio. Desplazamientos: z_modelo = z_Rhino + 60,2 mm y
+z_modelo = z_V3.0 + 79,2 mm.</p>
+<h2 id="32-posiciones-relevantes-tomadas-del-ensamble-v30">3.2
+Posiciones relevantes tomadas del ensamble V3.0</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Pieza</th>
+<th>Posición (mm, marco V3.0)</th>
+<th>Uso en el modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Polea 2GT‑125</td>
+<td>(0, 0, 0)</td>
+<td>Torreta</td>
+</tr>
+<tr class="even">
+<td>Base LIDAR</td>
+<td>(0, 0, 8,5)</td>
+<td>Torreta</td>
+</tr>
+<tr class="odd">
+<td>Cubierta</td>
+<td>(0, 0, 9,5)</td>
+<td>Torreta</td>
+</tr>
+<tr class="even">
+<td>Tapa LIDAR</td>
+<td>(0, 0, 43,5)</td>
+<td>Torreta</td>
+</tr>
+<tr class="odd">
+<td>Conjunto micromotor</td>
+<td>(37,4, 0, 38,7)</td>
+<td>Torreta; eje de salida coaxial con el cabezal</td>
+</tr>
+<tr class="even">
+<td>Eje del micromotor</td>
+<td>(32,4, 0, 58,8), eje en X</td>
+<td>Cabezal</td>
+</tr>
+<tr class="odd">
+<td>Conjunto sensor LIDAR</td>
+<td>(0, 0, 58,8)</td>
+<td>Cabezal</td>
+</tr>
+<tr class="even">
+<td>Sensor Hall inferior (pan)</td>
+<td>(18, 0, 11,58), en la torreta</td>
+<td>Index de giro</td>
+</tr>
+<tr class="odd">
+<td>Imán inferior</td>
+<td>(18, 0, 7), en la parte fija</td>
+<td>Index de giro</td>
+</tr>
+<tr class="even">
+<td>Sensor Hall superior (tilt)</td>
+<td>(−18,5, 0, 44,8), en la tapa</td>
+<td>Home de inclinación</td>
+</tr>
+<tr class="odd">
+<td>Imán del cabezal</td>
+<td>(−18,5, 0, 46,8) con inclinación 0</td>
+<td>Home de inclinación</td>
+</tr>
+</tbody>
+</table>
+<h2 id="33-transmisión-del-eje-de-giro">3.3 Transmisión del eje de
+giro</h2>
+<ul>
+<li>Polea motora GT2 de 20 dientes (<code>PoleaGT2_20dientes.odt</code>)
+y polea conducida 2GT de 125 dientes: <strong>relación 125/20 =
+6,25</strong>.</li>
+<li>Correa GT2 de 140 dientes, 280 mm, 6 mm de ancho (manual de
+ingeniería).</li>
+<li>Distancia entre centros derivada de la longitud de correa (diámetros
+primitivos 12,73 y 79,58 mm): <strong>C ≈ 57,8 mm</strong>. Coincide con
+el ensanche de la base hacia +X (hasta x = 80 mm), que aloja un NEMA17
+de 42,3 mm. En el modelo virtual el NEMA17 se ubica en (57,8, 0)
+(estimado, a confirmar con el modelo Rhino).</li>
+<li>Una correa abierta no invierte el sentido: el motor y la torreta
+giran en el mismo sentido.</li>
+</ul>
+<h1 id="4-motores-y-drivers">4. Motores y drivers</h1>
+<h2 id="41-nema17-42hb34f08ab06-eje-de-giro">4.1 NEMA17 42HB34F08AB‑06
+(eje de giro)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ángulo de paso</td>
+<td>1,8° ± 5 % (200 pasos/vuelta)</td>
+</tr>
+<tr class="even">
+<td>Tensión / corriente nominal</td>
+<td>4,96 V / 0,8 A por fase</td>
+</tr>
+<tr class="odd">
+<td>Resistencia / inductancia</td>
+<td>6,2 Ω / 10 mH por fase</td>
+</tr>
+<tr class="even">
+<td>Par de retención</td>
+<td>2,4 kg·cm (0,235 N·m)</td>
+</tr>
+<tr class="odd">
+<td>Dimensiones</td>
+<td>42,3 × 42,3 × 34 mm; eje Ø 5 × 20 mm con plano (D)</td>
+</tr>
+<tr class="even">
+<td>Fijación</td>
+<td>4 × M3, distancia entre agujeros 31 mm</td>
+</tr>
+</tbody>
+</table>
+<p>Nota: la figura <code>Hardware_general.png</code> indica 12 V, 1,5 A
+y 0,4 N·m, valores típicos de otro NEMA17; prevalece la hoja de datos
+del modelo 42HB34F08AB.</p>
+<h2
+id="42-micromotor-paso-a-paso-5-v-con-reductor-1181-eje-de-inclinación">4.2
+Micromotor paso a paso 5 V con reductor 118:1 (eje de inclinación)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tipo</td>
+<td>Paso a paso bipolar, 2 fases, 4 hilos, Ø 15 mm</td>
+</tr>
+<tr class="even">
+<td>Ángulo de paso del motor</td>
+<td>18°/paso (20 pasos/vuelta)</td>
+</tr>
+<tr class="odd">
+<td>Resistencia</td>
+<td>40 Ω ± 7 %, 5 V</td>
+</tr>
+<tr class="even">
+<td>Reducción</td>
+<td>118:1 nominal, <strong>118,067:1 exacta</strong></td>
+</tr>
+<tr class="odd">
+<td>Paso a la salida</td>
+<td>0,15° (paso completo)</td>
+</tr>
+<tr class="even">
+<td>Frecuencia máxima</td>
+<td>600 PPS de arranque, 800 PPS en marcha (paso completo)</td>
+</tr>
+<tr class="odd">
+<td>Velocidad de salida máxima</td>
+<td>20,3 rpm a 800 PPS</td>
+</tr>
+<tr class="even">
+<td>Par a la salida</td>
+<td>118 gf·cm (arrastre) y 147,6 gf·cm (pull‑out)</td>
+</tr>
+<tr class="odd">
+<td>Eje de salida</td>
+<td>Ø 3 mm con plano, 10,6 + 18 mm de largo</td>
+</tr>
+</tbody>
+</table>
+<p>Nota: el manual y la figura de arquitectura lo llaman "micromotor DC"
+con salida de 0,5 a 1 rpm. La hoja de datos y el firmware (driver
+TMC2208 con STEP/DIR) indican que es un <strong>motor paso a
+paso</strong>.</p>
+<h2 id="43-drivers-tmc2208-tmc2225-en-la-carpeta-de-hojas-de-datos">4.3
+Drivers TMC2208 (TMC2225 en la carpeta de hojas de datos)</h2>
+<ul>
+<li>Control por STEP/DIR/EN y configuración por UART (librería
+TMCStepper, <code>R_SENSE = 0,11 Ω</code>).</li>
+<li>Valores por defecto del firmware: <code>toff = 5</code>, corriente
+400 mA rms (máximo 600 mA), <strong>16 micropasos</strong>, StealthChop
+con <code>pwm_autoscale</code>.</li>
+<li>Los dos drivers comparten la UART1: el firmware reasigna los pines
+RX/TX según el motor a configurar.</li>
+</ul>
+<h2 id="44-resolución-y-velocidad-derivadas-16-micropasos">4.4
+Resolución y velocidad derivadas (16 micropasos)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Eje</th>
+<th>Pulsos por vuelta del eje</th>
+<th>Grados por pulso</th>
+<th>Velocidad con <code>timeStep</code> = 100 µs</th>
+<th>Con <code>timeStep</code> = 1000 µs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Giro (NEMA17 + 20/125)</td>
+<td>200 × 16 × 6,25 = <strong>20 000</strong></td>
+<td><strong>0,018°</strong></td>
+<td>90 °/s</td>
+<td>9 °/s</td>
+</tr>
+<tr class="even">
+<td>Inclinación (micromotor + 118,067)</td>
+<td>20 × 16 × 118,067 = <strong>37 781</strong></td>
+<td><strong>0,009 529°</strong></td>
+<td>47,6 °/s</td>
+<td>4,76 °/s</td>
+</tr>
+</tbody>
+</table>
+<p>El firmware genera cada pulso con <code>timeStep</code> µs en alto y
+<code>timeStep</code> µs en bajo, es decir <strong>2 × timeStep por
+pulso</strong> (100 µs da 5000 pulsos/s).</p>
+<h1 id="5-sensores">5. Sensores</h1>
+<h2 id="51-tfminis-benewake">5.1 TFMini‑S (Benewake)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alcance</td>
+<td>0,1 a 12 m (manual y figura de arquitectura)</td>
+</tr>
+<tr class="even">
+<td>Exactitud</td>
+<td>±6 cm hasta 6 m, ±1 % más allá (hoja de datos del fabricante)</td>
+</tr>
+<tr class="odd">
+<td>Campo de visión</td>
+<td>2° (la figura del repositorio dice 2,3°)</td>
+</tr>
+<tr class="even">
+<td>Frecuencia de trama</td>
+<td>1 a 1000 Hz; el firmware configura 1003 Hz (ver hallazgo H‑01)</td>
+</tr>
+<tr class="odd">
+<td>Interfaz</td>
+<td>UART 115200 bps 8N1, 5 V</td>
+</tr>
+<tr class="even">
+<td>Trama de datos</td>
+<td><code>59 59 Dist_L Dist_H Str_L Str_H Temp_L Temp_H CHK</code> (9
+bytes; distancia en cm)</td>
+</tr>
+<tr class="odd">
+<td>Comandos usados</td>
+<td>Reinicio <code>5A 04 02 60</code>; frecuencia
+<code>5A 06 03 LL HH CHK</code></td>
+</tr>
+<tr class="even">
+<td>Medición inválida</td>
+<td>Intensidad &lt; 100 o saturación: distancia = 0xFFFF (−1)</td>
+</tr>
+<tr class="odd">
+<td>Temperatura</td>
+<td>Valor crudo: °C = Temp/8 − 256</td>
+</tr>
+</tbody>
+</table>
+<h2 id="52-sensores-hall-a3144">5.2 Sensores Hall A3144</h2>
+<p>Salida digital de colector abierto, activa en <strong>nivel
+bajo</strong> cuando detecta el imán, con alimentación de 3,5 a 24 V.
+Hay uno para el index del giro (en la torreta, sobre un imán fijo) y
+otro para el home de la inclinación (en la tapa, debajo del imán del
+cabezal). El firmware actual <strong>no los lee</strong>: no tienen
+pines asignados ni comandos.</p>
+<h1 id="6-firmware-del-esp32-softwaresrcmaincpp">6. Firmware del ESP32
+(<code>Software/src/main.cpp</code>)</h1>
+<h2 id="61-asignación-de-pines-y-puertos">6.1 Asignación de pines y
+puertos</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Recurso</th>
+<th>Pines / parámetros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UART0 (USB, PC)</td>
+<td>115200 bps; recibe comandos y emite respuestas binarias
+<strong>mezcladas con texto de depuración</strong></td>
+</tr>
+<tr class="even">
+<td>UART2 (TFMini‑S)</td>
+<td>RX 16, TX 17, 115200 bps</td>
+</tr>
+<tr class="odd">
+<td>UART1 (TMC2208, compartida)</td>
+<td>NEMA17: RX 36, TX 10. Micromotor: RX 32, TX 33. 115200 bps</td>
+</tr>
+<tr class="even">
+<td>NEMA17</td>
+<td>EN 14, STEP 13, DIR 12</td>
+</tr>
+<tr class="odd">
+<td>Micromotor</td>
+<td>EN 25, STEP 26, DIR 27</td>
+</tr>
+<tr class="even">
+<td>VIO de los TMC2208</td>
+<td>GPIO 19</td>
+</tr>
+<tr class="odd">
+<td>LED</td>
+<td>GPIO 2 (activo bajo)</td>
+</tr>
+<tr class="even">
+<td>Reservados</td>
+<td>TX_EXT 23, RX_EXT 22 (sin uso)</td>
+</tr>
+</tbody>
+</table>
+<p>No hay código de WiFi en este <code>main.cpp</code>: hoy el único
+canal es la UART0 por USB.</p>
+<h2 id="62-ciclo-principal">6.2 Ciclo principal</h2>
+<ol type="1">
+<li>Si hay bytes en la UART0, <code>dataRxExterior()</code> busca
+<code>59 59</code>, lee todo lo disponible, verifica longitud y checksum
+y encola el comando en <code>comandosRx</code> (FIFO de 15
+entradas).</li>
+<li>Si la FIFO no está vacía, ejecuta el primer comando y lo quita.</li>
+<li>Hace parpadear el LED con <code>delay(1000)</code> dos veces e
+imprime <code>NNNN-Hola...</code>. <strong>Cada vuelta del ciclo dura
+más de 2 s</strong>, y <code>pasosMotor()</code> bloquea mientras genera
+los pulsos.</li>
+</ol>
+<h2 id="63-protocolo-de-comandos-pc--esp32">6.3 Protocolo de comandos
+(PC → ESP32)</h2>
+<p>Trama:
+<code>0x59 0x59 | LONG | DISPOSITIVO | COMANDO | DATOS… | CHECKSUM</code></p>
+<ul>
+<li><code>LONG</code>: cantidad total de bytes de la trama, incluidos
+los dos <code>0x59</code> y el checksum.</li>
+<li><code>CHECKSUM</code>: suma de todos los bytes anteriores, módulo
+256.</li>
+<li>Valores de 16 bits: byte bajo primero. <strong>El firmware los
+decodifica como <code>HH × 255 + LL</code></strong> (ver hallazgo
+H‑01).</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Disp.</th>
+<th>Cmd</th>
+<th>Trama enviada</th>
+<th>Acción</th>
+<th>Respuesta binaria</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01 LIDAR</td>
+<td>01</td>
+<td><code>59 59 06 01 01 BA</code></td>
+<td>Medición simple</td>
+<td><code>59 59 0B 01 01 DL DH IL IH TL TH</code> (+CHK no enviado,
+H‑02)</td>
+</tr>
+<tr class="even">
+<td>01 LIDAR</td>
+<td>02</td>
+<td><code>59 59 06 01 02 BB</code></td>
+<td>Reinicia el TFMini‑S y vuelve a configurar 1003 Hz</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>01 LIDAR</td>
+<td>03</td>
+<td><code>59 59 08 01 03 LL HH CHK</code></td>
+<td>Muestras por segundo</td>
+<td><code>59 59 08 01 03 LL HH CHK</code> (eco)</td>
+</tr>
+<tr class="even">
+<td>02 Motor</td>
+<td>01</td>
+<td><code>59 59 07 02 01 M CHK</code></td>
+<td>Estado del driver (M = 0 NEMA17, 1 micromotor)</td>
+<td>Ninguna (sólo texto)</td>
+</tr>
+<tr class="odd">
+<td>02 Motor</td>
+<td>02</td>
+<td><code>59 59 09 02 02 M LL HH CHK</code></td>
+<td><code>timeStep</code> en µs (máximo 1000)</td>
+<td>Ninguna</td>
+</tr>
+<tr class="even">
+<td>02 Motor</td>
+<td>04</td>
+<td><code>59 59 08 02 04 M µP CHK</code></td>
+<td>Micropasos (1, 2, 4, …, 128)</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>02 Motor</td>
+<td>05</td>
+<td><code>59 59 09 02 05 M LL HH CHK</code></td>
+<td>Corriente rms en mA (máximo 600)</td>
+<td>Ninguna</td>
+</tr>
+<tr class="even">
+<td>02 Motor</td>
+<td>06</td>
+<td><code>59 59 0A 02 06 M DIR PL PH CHK</code></td>
+<td>Mover: DIR 0 = horario, 1 = antihorario; PL/PH = pulsos</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>(B6)</td>
+<td>—</td>
+<td><code>59 59 04 B6</code></td>
+<td>Trama vacía de prueba</td>
+<td>Ninguna</td>
+</tr>
+</tbody>
+</table>
+<p>El comentario de <code>dataRxExterior()</code> menciona los
+dispositivos 3 (micromotor), 4 (switch de la torreta) y 5 (switch del
+micromotor), pero el código sólo implementa 1 y 2. El micromotor se
+maneja con el dispositivo 2 y el selector M = 1.</p>
+<h1 id="7-hallazgos-que-afectan-al-lidar-virtual">7. Hallazgos que
+afectan al LIDAR virtual</h1>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Hallazgo</th>
+<th>Impacto / tratamiento en la simulación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H‑01</td>
+<td>Los valores de 16 bits se decodifican como <code>HH*0xFF+LL</code>
+(×255 en lugar de ×256). Los ejemplos de pulsos del comentario están
+codificados así (<code>8C 0C</code> = 3200), pero los de
+<code>timeStep</code> y corriente no (<code>90 01</code> da 399, no
+400). <code>configBaudRateTFmini(1003)</code> termina pidiendo 1003 Hz,
+fuera de rango.</td>
+<td>El emulador reproduce el ×255 por defecto
+(<code>DECODE_MODE = "firmware"</code>), y el cliente Python codifica
+igual. Ambos tienen la opción <code>"estandar"</code> (×256) para cuando
+se corrija el firmware.</td>
+</tr>
+<tr class="even">
+<td>H‑02</td>
+<td>La respuesta de medición declara <code>LONG = 0x0B</code> y envía 11
+bytes con <code>Serial.write(datoTF,11)</code>, así que el checksum
+calculado en <code>datoTF[11]</code> nunca sale.</td>
+<td>El emulador envía la trama corregida (<code>LONG = 0x0C</code>, 12
+bytes, con checksum). Con <code>LIDAR_FRAME_COMPAT = true</code> imita
+al firmware actual. El cliente acepta ambas. Corrección sugerida en el
+firmware: <code>datoTF[2]=0x0C</code> y
+<code>Serial.write(datoTF,12)</code>.</td>
+</tr>
+<tr class="odd">
+<td>H‑03</td>
+<td>Para los comandos de LIDAR se escribe <code>comandosRx[i][6]</code>,
+pero el arreglo tiene 6 columnas (índices 0 a 5): escritura fuera de
+rango.</td>
+<td>No se reproduce.</td>
+</tr>
+<tr class="even">
+<td>H‑04</td>
+<td>Micropasos: se acepta 246 en lugar de 256, y 256 no entra en un
+<code>uint8_t</code>.</td>
+<td>El emulador acepta 1 a 128.</td>
+</tr>
+<tr class="odd">
+<td>H‑05</td>
+<td><code>configTimeStep()</code>: si el micromotor supera el máximo, se
+limita <code>timeStepNema17</code> en lugar de
+<code>timeStepMicromotor</code>.</td>
+<td>El emulador limita el motor correcto y lo documenta.</td>
+</tr>
+<tr class="even">
+<td>H‑06</td>
+<td><code>dataRxExterior()</code> lee todos los bytes disponibles: dos
+tramas seguidas se mezclan y fallan por longitud.</td>
+<td>El emulador separa tramas por <code>LONG</code>. El cliente espera
+cada respuesta antes de enviar la siguiente.</td>
+</tr>
+<tr class="odd">
+<td>H‑07</td>
+<td>El ciclo principal tiene dos <code>delay(1000)</code>: hasta 2 s de
+latencia por comando.</td>
+<td>Opcional en el emulador (<code>EMULATE_LOOP_DELAY</code>, apagado
+por defecto).</td>
+</tr>
+<tr class="even">
+<td>H‑08</td>
+<td>El texto de depuración (<code>LABEL_ON_*</code>) sale por la misma
+UART que las respuestas binarias. El carácter <code>Y</code> es
+<code>0x59</code>.</td>
+<td>El cliente resincroniza buscando <code>59 59</code> y valida
+longitud y checksum. El emulador puede imitar el texto
+(<code>DEBUG_TEXT</code>).</td>
+</tr>
+<tr class="odd">
+<td>H‑09</td>
+<td>Los comandos de motor no devuelven tramas binarias, por lo que la PC
+no puede saber posición ni fin de movimiento.</td>
+<td>Extensión propuesta (sección 8): estado binario del motor, aviso de
+fin de movimiento y lectura de los sensores Hall. Marcada como
+<strong>extensión v1.0</strong>; el firmware real puede adoptarla.</td>
+</tr>
+<tr class="even">
+<td>H‑10</td>
+<td><code>RxNema17 = 36</code>: GPIO36 es sólo entrada, pero
+<code>setup()</code> lo configura como salida para el arranque de
+PDN_UART.</td>
+<td>Sin efecto en la simulación. Revisar en el hardware.</td>
+</tr>
+<tr class="odd">
+<td>H‑11</td>
+<td><code>readChopConfTMC2208()</code> lee de <code>Serial</code> en
+lugar de <code>TMCSerial</code>. La interpretación de
+<code>DRV_STATUS</code> (temperatura bits 8 a 15, corriente bits 24 a
+31) no coincide con el registro del TMC2208.</td>
+<td>El estado simulado entrega valores nominales.</td>
+</tr>
+<tr class="even">
+<td>H‑12</td>
+<td>La temperatura del TFMini‑S se informa como "Centígrados", pero es
+el valor crudo (°C = T/8 − 256).</td>
+<td>El emulador entrega el valor crudo, como el sensor real (25 °C =
+2248).</td>
+</tr>
+<tr class="odd">
+<td>H‑13</td>
+<td><code>limpiarBuffer()</code> usa <code>sizeof</code> de un puntero y
+sólo borra 4 bytes.</td>
+<td>Sin impacto.</td>
+</tr>
+<tr class="even">
+<td>H‑14</td>
+<td>Documentación: el README menciona "LIDAR 2D + sensor de
+profundidad"; el manual habla de "micromotor DC" y de TMC2208, mientras
+que la carpeta de hojas de datos trae el TMC2225.</td>
+<td>Se modela lo que está construido: TFMini‑S de un punto y micromotor
+paso a paso.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="8-decisiones-para-el-lidar-virtual">8. Decisiones para el LIDAR
+virtual</h1>
+<ol type="1">
+<li><strong>Geometría:</strong> mallas STL del repositorio ubicadas con
+las matrices del STEP V3.0 (torreta y cabezal) y del modelo Rhino
+(base), simplificadas para CoppeliaSim. NEMA17 y polea de 20 dientes
+como primitivas con medidas de la hoja de datos.</li>
+<li><strong>Cinemática:</strong> dos juntas de revolución en modo
+cinemático. Giro sobre Z en (0, 0). Inclinación sobre X a 138 mm. Los
+ángulos se calculan desde los pulsos con las relaciones de la sección
+4.4. Velocidad = 1 pulso cada 2 × <code>timeStep</code> µs.</li>
+<li><strong>Sensor:</strong> sensor de proximidad tipo rayo, de 0,1 a 12
+m, con origen en la cara del TFMini‑S. Agrega ruido según la exactitud
+del fabricante, intensidad sintética y 0xFFFF cuando no hay blanco.</li>
+<li><strong>Hall:</strong> se calculan desde el ángulo de cada eje:
+nivel bajo dentro de una ventana de ±2° alrededor de cero.</li>
+<li><strong>ESP32 virtual:</strong> script interno (Lua) con servidor
+TCP (por defecto <code>0.0.0.0:5005</code>). Recibe y entrega
+exactamente el mismo flujo de bytes que la UART0 del equipo real, con la
+FIFO de comandos y la ejecución bloqueante de movimientos.</li>
+<li><strong>Extensiones v1.0 (no presentes en el firmware):</strong>
+estado binario de motor (02/01), aviso de fin de movimiento (02/06),
+lectura de Hall (dispositivos 04 y 05) y modo de codificación estándar
+×256. Se documentan en el manual de protocolo para que puedan llevarse
+al firmware real.</li>
+</ol>
+<h1 id="9-pendientes-de-confirmación">9. Pendientes de confirmación</h1>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tema</th>
+<th>Valor adoptado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P‑01</td>
+<td>Posición exacta del NEMA17 y de la polea de 20 dientes en la
+base</td>
+<td>(57,8, 0) mm, polea a la altura de la polea de 125 dientes</td>
+</tr>
+<tr class="even">
+<td>P‑02</td>
+<td>Sentido físico de giro para DIR = 0 ("horario") en cada eje</td>
+<td>Giro: horario visto desde arriba. Inclinación: horario mirando desde
+el micromotor (+X) hacia el eje, el haz baja</td>
+</tr>
+<tr class="odd">
+<td>P‑03</td>
+<td>Orientación de la torreta en el index del Hall inferior</td>
+<td>Haz hacia +Y con ambos ejes en 0</td>
+</tr>
+<tr class="even">
+<td>P‑04</td>
+<td>Límites mecánicos de la inclinación (cables del TFMini‑S)</td>
+<td>Sin límite; configurable en el script</td>
+</tr>
+<tr class="odd">
+<td>P‑05</td>
+<td>Versión vigente de la base (Rhino ver18, ver19 y ver22
+coexisten)</td>
+<td><code>Apoya_base_ver19</code>, <code>Base_ver18</code>,
+<code>Tapa_de_base_ver22</code></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

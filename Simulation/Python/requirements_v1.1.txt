@@ -1,0 +1,12 @@
+# GIAR Low Cost 3D LIDAR - Simulation - dependencias Python v1.1
+# Si 'pip install coppeliasim-zmqremoteapi-client' falla compilando 'cbor', instalarlo así:
+#   pip install --no-deps coppeliasim-zmqremoteapi-client
+#   pip install pyzmq cbor2
+coppeliasim-zmqremoteapi-client
+pyzmq
+cbor2
+numpy
+matplotlib                         # visualización 3D de la nube
+pyserial                           # LIDAR real por USB (--serial)
+lupa                               # banco de pruebas sin CoppeliaSim (tests/)
+# open3d                           # opcional: visor 3D más fluido

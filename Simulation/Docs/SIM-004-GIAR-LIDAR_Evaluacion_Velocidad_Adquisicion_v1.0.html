@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Evaluación de la velocidad de adquisición y escena grande con robot MiniPI v1.0</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Evaluación de la velocidad de
+adquisición y escena grande con robot MiniPI v1.0</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--evaluación-de-la-velocidad-de-adquisición-y-escena-grande-con-robot-minipi"
+id="toc-giar-low-cost-3d-lidar--evaluación-de-la-velocidad-de-adquisición-y-escena-grande-con-robot-minipi">GIAR
+Low Cost 3D LiDAR — Evaluación de la velocidad de adquisición y escena
+grande con robot MiniPI</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-resumen" id="toc-1-resumen">1. Resumen</a></li>
+<li><a href="#2-límites-reales-de-cada-componente"
+id="toc-2-límites-reales-de-cada-componente">2. Límites reales de cada
+componente</a>
+<ul>
+<li><a href="#21-tfminis" id="toc-21-tfminis">2.1 TFMini‑S</a></li>
+<li><a href="#22-lectura-del-tfminis-en-el-firmware"
+id="toc-22-lectura-del-tfminis-en-el-firmware">2.2 Lectura del TFMini‑S
+en el firmware</a></li>
+<li><a href="#23-motores" id="toc-23-motores">2.3 Motores</a></li>
+<li><a href="#24-enlace-serie-con-la-pc"
+id="toc-24-enlace-serie-con-la-pc">2.4 Enlace serie con la PC</a></li>
+<li><a href="#25-el-loop-del-firmware-actual"
+id="toc-25-el-loop-del-firmware-actual">2.5 El <code>loop()</code> del
+firmware actual</a></li>
+</ul></li>
+<li><a href="#3-tiempo-por-punto-equipo-real-y-simulación"
+id="toc-3-tiempo-por-punto-equipo-real-y-simulación">3. Tiempo por
+punto: equipo real y simulación</a>
+<ul>
+<li><a href="#31-cálculo-para-el-equipo-real"
+id="toc-31-cálculo-para-el-equipo-real">3.1 Cálculo para el equipo
+real</a></li>
+<li><a href="#32-simulación-antes-y-después"
+id="toc-32-simulación-antes-y-después">3.2 Simulación antes y
+después</a></li>
+</ul></li>
+<li><a href="#4-hallazgos-nuevos-del-firmware-continuación-de-sim001"
+id="toc-4-hallazgos-nuevos-del-firmware-continuación-de-sim001">4.
+Hallazgos nuevos del firmware (continuación de SIM‑001)</a></li>
+<li><a href="#5-modelo-de-tiempos-del-esp32-virtual-v13"
+id="toc-5-modelo-de-tiempos-del-esp32-virtual-v13">5. Modelo de tiempos
+del ESP32 virtual v1.3</a>
+<ul>
+<li><a href="#51-qué-se-modela" id="toc-51-qué-se-modela">5.1 Qué se
+modela</a></li>
+<li><a href="#52-parámetros-nuevos-de-cfg"
+id="toc-52-parámetros-nuevos-de-cfg">5.2 Parámetros nuevos de
+<code>CFG</code></a></li>
+<li><a href="#53-cambios-en-el-cliente-v13"
+id="toc-53-cambios-en-el-cliente-v13">5.3 Cambios en el cliente
+v1.3</a></li>
+</ul></li>
+<li><a href="#6-escena-grande-con-el-robot-minipi"
+id="toc-6-escena-grande-con-el-robot-minipi">6. Escena grande con el
+robot MiniPI</a>
+<ul>
+<li><a href="#61-salón" id="toc-61-salón">6.1 Salón</a></li>
+<li><a href="#62-robot-minipi-utnfrba"
+id="toc-62-robot-minipi-utnfrba">6.2 Robot MiniPI (UTN‑FRBA)</a></li>
+<li><a href="#63-recorrido-preestablecido"
+id="toc-63-recorrido-preestablecido">6.3 Recorrido
+preestablecido</a></li>
+<li><a href="#64-cómo-escanear-el-robot"
+id="toc-64-cómo-escanear-el-robot">6.4 Cómo escanear el robot</a></li>
+</ul></li>
+<li><a href="#7-validación" id="toc-7-validación">7. Validación</a></li>
+<li><a href="#8-pendientes" id="toc-8-pendientes">8. Pendientes</a></li>
+<li><a href="#9-referencias" id="toc-9-referencias">9.
+Referencias</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--evaluación-de-la-velocidad-de-adquisición-y-escena-grande-con-robot-minipi">GIAR
+Low Cost 3D LiDAR — Evaluación de la velocidad de adquisición y escena
+grande con robot MiniPI</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-004<br />
+<strong>Versión:</strong> 1.0<br />
+<strong>Fecha:</strong> 11/12/2026<br />
+<strong>Estado:</strong> Implementado y probado en el banco de pruebas
+(sin CoppeliaSim). Falta la prueba en CoppeliaSim EDU en la PC del
+usuario.<br />
+<strong>Alcance:</strong> Límites reales de velocidad del LIDAR
+(TFMini‑S, motores, firmware y enlace serie), comparación con la
+simulación, nuevo modelo de tiempos del ESP32 virtual, escena grande con
+un robot MiniPI en movimiento.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>11/12/2026</td>
+<td>Primera versión: evaluación de velocidad, ESP32 virtual v1.3,
+cliente v1.3, constructor v1.4 con <code>--escena-grande</code>, script
+<code>minipi_recorrido_v1.0.lua</code>, banco de pruebas v1.2.</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li>"Equipo real" es el hardware del repositorio con el firmware
+<code>Software/src/main.cpp</code> tal como está hoy.</li>
+<li>"Firmware optimizado" es el mismo hardware con el
+<code>loop()</code> sin los <code>delay(1000)</code> y sin texto de
+depuración. Es una propuesta: <strong>no se modificó el
+firmware</strong>.</li>
+<li>Los valores marcados <strong>(estimado)</strong> o
+<strong>(supuesto)</strong> no salen de una hoja de datos ni de una
+medición. Hay que confirmarlos en el banco.</li>
+<li>Las velocidades se expresan en mediciones por segundo (med/s) y en
+milisegundos por punto.</li>
+</ul>
+<h1 id="1-resumen">1. Resumen</h1>
+<ol type="1">
+<li><strong>El cuello de botella del equipo real no es el
+sensor.</strong> El <code>loop()</code> del firmware tiene
+<code>delay(1000)</code> dos veces, así que procesa <strong>un comando
+cada ~2 s</strong>. Un punto de la nube necesita dos comandos (mover y
+medir), o sea <strong>~4 s por punto (0,25 med/s)</strong>. El escaneo
+por defecto de 5580 puntos tarda <strong>~6 h</strong>.</li>
+<li>Sin esos <code>delay</code> (firmware optimizado), el límite pasa a
+ser el movimiento del motor de giro más el enlace serie a 115200 bit/s.
+Con pasos de giro de 2°, eso da <strong>~27 ms por punto (~37
+med/s)</strong>. El mismo escaneo de 5580 puntos tarda <strong>~2,6
+min</strong>.</li>
+<li>El TFMini‑S entrega hasta <strong>1000 mediciones/s</strong>, así
+que no limita. Con el esquema "mover, parar, medir", el sensor usa menos
+del 4 % de su capacidad.</li>
+<li><strong>La simulación v1.2 no respetaba ninguno de los dos
+casos.</strong> Medía al instante, no contaba el enlace serie y, con el
+paso de simulación de 50 ms, cada comando tardaba como mínimo un paso.
+Daba ~10 med/s, que es <strong>40 veces más rápido que el equipo real
+actual</strong> y <strong>4 veces más lento que el firmware
+optimizado</strong>.</li>
+<li>El <strong>ESP32 virtual v1.3</strong> agrega un modelo de tiempos
+con tres perfiles: <code>firmware_actual</code>,
+<code>firmware_optimizado</code> (por defecto) e <code>ideal</code>. Con
+un paso de simulación de 5 ms, el perfil optimizado da 35 ms por punto,
+a menos del 30 % del equipo real. El perfil actual reproduce los ~4 s
+por punto.</li>
+<li>Hallazgos del firmware que afectan la velocidad: H‑15 a H‑18
+(sección 4).</li>
+<li>Se agrega una <strong>escena grande</strong> de 10 × 8 × 3 m con un
+<strong>robot MiniPI</strong> que recorre un rectángulo a 0,05 m/s. El
+LIDAR lo detecta y se ve cómo se desplaza entre barridos (figura
+1).</li>
+</ol>
+<h1 id="2-límites-reales-de-cada-componente">2. Límites reales de cada
+componente</h1>
+<h2 id="21-tfminis">2.1 TFMini‑S</h2>
+<p>Fuente: hoja de datos del TFmini‑S (Benewake, publicada por
+SparkFun).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Valor</th>
+<th>Efecto en la adquisición</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Frecuencia de trama</td>
+<td>100 Hz por defecto, configurable de 1 a 1000 Hz</td>
+<td>Hasta 1000 med/s. El firmware configura 1003 Hz (H‑16)</td>
+</tr>
+<tr class="even">
+<td>Interfaz</td>
+<td>UART 115200 8N1, trama de 9 bytes</td>
+<td>0,78 ms para recibir una trama</td>
+</tr>
+<tr class="odd">
+<td>Alcance</td>
+<td>0,1 a 12 m (90 % de reflectividad), 7 m (10 %)</td>
+<td>Igual en la simulación</td>
+</tr>
+<tr class="even">
+<td>Exactitud</td>
+<td>±6 cm hasta 6 m, ±1 % desde 6 m</td>
+<td>Ruido de la simulación: σ = 3 cm y 0,5 %</td>
+</tr>
+<tr class="odd">
+<td>Campo de visión</td>
+<td>2°</td>
+<td>Mancha de 14 cm a 4 m. La simulación usa un rayo único (sección
+6)</td>
+</tr>
+<tr class="even">
+<td>Intensidad mínima</td>
+<td>100</td>
+<td>Por debajo, la medición es inválida. Pasa en el piso con incidencia
+rasante</td>
+</tr>
+</tbody>
+</table>
+<h2 id="22-lectura-del-tfminis-en-el-firmware">2.2 Lectura del TFMini‑S
+en el firmware</h2>
+<p><code>dataRxTFmini()</code> vacía la UART2, busca la cabecera
+<code>59 59</code> del flujo continuo durante <strong>1200 µs</strong>
+como máximo y lee 7 bytes más.</p>
+<ul>
+<li>A 1000 Hz, la espera es de 0 a 1 ms (0,5 ms en promedio), más 0,78
+ms de lectura. En total, <strong>~1,3 ms por medición</strong>.</li>
+<li>Por debajo de ~830 Hz (período mayor que 1,2 ms), la cabecera puede
+no llegar a tiempo. La función devuelve error, pero el
+<code>loop()</code> igual envía la trama con variables <strong>sin
+inicializar</strong> (H‑17).</li>
+</ul>
+<h2 id="23-motores">2.3 Motores</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Eje</th>
+<th>Motor y transmisión</th>
+<th>Grados por pulso (16 µpasos)</th>
+<th>Velocidad con <code>timeStep</code> = 100 µs</th>
+<th>Máximo sin perder pasos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Giro</td>
+<td>NEMA17 42HB34F08AB, 1,8°, correa GT2 20T → 125T (6,25:1)</td>
+<td>0,018°</td>
+<td>5000 pulsos/s → <strong>90°/s</strong></td>
+<td>~600 pasos completos/s sin rampa <strong>(estimado)</strong> →
+~173°/s, <code>timeStep</code> ≥ 52 µs</td>
+</tr>
+<tr class="even">
+<td>Inclinación</td>
+<td>Micromotor 18°/paso, reductor 118,067:1</td>
+<td>0,00953°</td>
+<td>5000 pulsos/s → <strong>47,6°/s</strong></td>
+<td>600 PPS de arranque y 800 PPS en marcha (hoja de datos) → 91°/s,
+<code>timeStep</code> ≥ 52 µs</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>pasosMotor()</code> genera cada pulso con
+<code>delayMicroseconds(timeStep)</code> en alto y otro en bajo.
+<strong>Período = 2 × timeStep.</strong> Durante el movimiento el ESP32
+queda bloqueado.</li>
+<li>El firmware no tiene rampa de aceleración, así que el límite que
+vale es el de <strong>arranque</strong>, no el de marcha. El del NEMA17
+depende de la inercia de la torreta y de la tensión del driver; no
+figura en la hoja de datos y debe medirse (P‑06).</li>
+<li>Un paso de giro de 2° son 111 pulsos: <strong>22,2 ms</strong>. Uno
+de 0,5° son 28 pulsos: <strong>5,6 ms</strong>.</li>
+</ul>
+<h2 id="24-enlace-serie-con-la-pc">2.4 Enlace serie con la PC</h2>
+<ul>
+<li>UART0 a <strong>115200 bit/s</strong>, 8N1: 10 bits por byte, o sea
+<strong>86,8 µs por byte</strong>.</li>
+<li>El comando de movimiento tiene 10 bytes (0,87 ms) y el de medición 6
+bytes (0,52 ms).</li>
+<li>La respuesta de medición tiene 12 bytes (1,04 ms) y el aviso de fin
+de movimiento (extensión) 14 bytes (1,22 ms).</li>
+<li>La latencia del conversor USB‑serie de la placa se suma a cada ida y
+vuelta: ~1 a 2 ms con CP210x/CH340 <strong>(estimado)</strong>; hasta 16
+ms con FTDI y su configuración por defecto en Windows.</li>
+<li>Por WiFi, la latencia típica es de 2 a 10 ms por ida y vuelta
+<strong>(estimado)</strong>.</li>
+</ul>
+<h2 id="25-el-loop-del-firmware-actual">2.5 El <code>loop()</code> del
+firmware actual</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Fuente de demora</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>delay(1000)</code> × 2 en cada vuelta del
+<code>loop()</code></td>
+<td><strong>2 s por comando</strong>, aunque no haya nada que hacer</td>
+</tr>
+<tr class="even">
+<td><code>statusDriver()</code> (estado del TMC2208)</td>
+<td>+1 s (<code>delay(1000)</code>)</td>
+</tr>
+<tr class="odd">
+<td>Reset del TFMini‑S</td>
+<td>+1 s</td>
+</tr>
+<tr class="even">
+<td>Texto de depuración (<code>LABEL_ON_*</code> = 1)</td>
+<td>~600 bytes por medición = ~52 ms, por la misma UART que los
+datos</td>
+</tr>
+</tbody>
+</table>
+<h1 id="3-tiempo-por-punto-equipo-real-y-simulación">3. Tiempo por
+punto: equipo real y simulación</h1>
+<h2 id="31-cálculo-para-el-equipo-real">3.1 Cálculo para el equipo
+real</h2>
+<p>Con el cliente v1.3, cada punto es: mover el giro + medir. Los dos
+comandos se envían juntos y la FIFO del firmware los encola.</p>
+<pre><code>t_punto ≈ t_rx(mover) + t_mov + t_TFMini + t_tx(medición) + latencia USB
+        ≈ 0,87 ms   + N·2·timeStep + 1,3 ms + 1,04 ms + ~2 ms</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Caso</th>
+<th>Firmware actual</th>
+<th>Firmware optimizado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paso de giro de 2° (111 pulsos, 22,2 ms)</td>
+<td>~4,1 s/punto → <strong>0,24 med/s</strong></td>
+<td>~27 ms/punto → **~37 med/s**</td>
+</tr>
+<tr class="even">
+<td>Paso de giro de 0,5° (28 pulsos, 5,6 ms)</td>
+<td>~4,1 s/punto</td>
+<td>~11 ms/punto → **~90 med/s**</td>
+</tr>
+<tr class="odd">
+<td>Escaneo por defecto: 180 × 31 = 5580 puntos (2° × 3°)</td>
+<td><strong>~6,3 h</strong></td>
+<td><strong>~2,6 min</strong></td>
+</tr>
+<tr class="even">
+<td>Límite con los motores al máximo (<code>timeStep</code> = 52
+µs)</td>
+<td>igual</td>
+<td>2°: ~16 ms → ~60 med/s</td>
+</tr>
+<tr class="odd">
+<td>Límite del TFMini‑S</td>
+<td>1000 med/s</td>
+<td>1000 med/s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="32-simulación-antes-y-después">3.2 Simulación antes y
+después</h2>
+<p>Mediciones con el cliente v1.3 contra el banco de pruebas v1.2, que
+ejecuta el mismo script Lua que CoppeliaSim con su reloj de simulación
+en tiempo real.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Configuración</th>
+<th>Paso de giro</th>
+<th>Tiempo por punto</th>
+<th>med/s</th>
+<th>Comparación con el real</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ESP32 virtual v1.2, dt = 50 ms (como en la prueba del usuario)</td>
+<td>2°</td>
+<td>~100 ms</td>
+<td>~10</td>
+<td>40 veces más rápido que el actual; 4 veces más lento que el
+optimizado</td>
+</tr>
+<tr class="even">
+<td>v1.3 <code>firmware_actual</code>, dt = 5 ms</td>
+<td>2°</td>
+<td><strong>3,64 s</strong></td>
+<td>0,27</td>
+<td>✔ equivalente al equipo actual</td>
+</tr>
+<tr class="odd">
+<td>v1.3 <code>firmware_optimizado</code>, dt = 50 ms</td>
+<td>2°</td>
+<td>110 ms</td>
+<td>9,1</td>
+<td>✘ el paso de 50 ms domina</td>
+</tr>
+<tr class="even">
+<td>v1.3 <code>firmware_optimizado</code>, dt = 5 ms</td>
+<td>2°</td>
+<td><strong>35 ms</strong></td>
+<td>28,6</td>
+<td>✔ ~30 % más lento que el real (27 ms)</td>
+</tr>
+<tr class="odd">
+<td>v1.3 <code>firmware_optimizado</code>, dt = 5 ms</td>
+<td>0,5°</td>
+<td><strong>15 ms</strong></td>
+<td>66</td>
+<td>✔ ~35 % más lento que el real (11 ms)</td>
+</tr>
+<tr class="even">
+<td>v1.3 <code>ideal</code> (sin tiempos), dt = 5 ms</td>
+<td>1,5°</td>
+<td>5 ms</td>
+<td>198</td>
+<td>Sólo para pruebas rápidas</td>
+</tr>
+</tbody>
+</table>
+<p>La diferencia que queda con dt = 5 ms es la cuantización: el script
+atiende el TCP una vez por paso, así que cada ida y vuelta del cliente
+cuesta como mínimo un paso (5 ms). Para acercarse más se puede usar dt =
+2 ms, si la PC sostiene el tiempo real.</p>
+<p><strong>Por eso el constructor v1.4 fija dt = 5 ms y el modo tiempo
+real.</strong> Si no puede, lo indica y hay que fijarlo a mano: panel de
+simulación → <em>dt</em> → <em>custom</em> = 5 ms, y botón
+<em>real‑time</em>. Con dt mayor que 10 ms, el ESP32 virtual avisa en la
+consola.</p>
+<h1 id="4-hallazgos-nuevos-del-firmware-continuación-de-sim001">4.
+Hallazgos nuevos del firmware (continuación de SIM‑001)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Hallazgo</th>
+<th>Impacto</th>
+<th>Propuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H‑15</td>
+<td><code>loop()</code> con <code>delay(1000)</code> × 2: un comando
+cada 2 s</td>
+<td>Escaneos 150 veces más lentos que lo que permite el hardware</td>
+<td>Sacar los <code>delay</code>; parpadear el LED con
+<code>millis()</code></td>
+</tr>
+<tr class="even">
+<td>H‑16</td>
+<td><code>configBaudRateTFmini(1003)</code>: el TFMini‑S admite 1 a 1000
+Hz</td>
+<td>Puede rechazar la configuración y quedar en 100 Hz → ver H‑17</td>
+<td>Configurar 1000 Hz y verificar el eco del sensor</td>
+</tr>
+<tr class="odd">
+<td>H‑17</td>
+<td>Si no llega la cabecera en 1200 µs, se envía la trama con
+<code>distancia</code>, <code>intensidad</code> y
+<code>temperatura</code> sin inicializar</td>
+<td>Con el sensor a menos de ~830 Hz, la mayoría de las mediciones son
+basura. Con 100 Hz, en el banco fallaron 40 de 40</td>
+<td>Inicializar en 0xFFFF / 0 y esperar al menos 1,2 períodos</td>
+</tr>
+<tr class="even">
+<td>H‑18</td>
+<td>Sin rampa de aceleración en <code>pasosMotor()</code></td>
+<td>Con <code>timeStep</code> &lt; ~52 µs (16 µpasos) los motores
+pierden pasos sin aviso</td>
+<td>Rampa trapezoidal, o limitar <code>timeStep</code> mínimo en
+<code>configTimeStep()</code></td>
+</tr>
+</tbody>
+</table>
+<p>El ESP32 virtual v1.3 reproduce H‑15 (perfil
+<code>firmware_actual</code>), H‑17 (responde 0 cm / intensidad 0 y
+cuenta los <em>timeouts</em>) y H‑18 (el motor no se mueve y avisa en la
+consola).</p>
+<h1 id="5-modelo-de-tiempos-del-esp32-virtual-v13">5. Modelo de tiempos
+del ESP32 virtual v1.3</h1>
+<h2 id="51-qué-se-modela">5.1 Qué se modela</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Recepción del comando</td>
+<td><code>bytes × 10 / 115200</code> desde que llega por TCP</td>
+</tr>
+<tr class="even">
+<td>Transmisión de respuestas y texto</td>
+<td>Cola serie a 115200 bit/s. Las respuestas llegan al cliente cuando
+sale el último byte. Si la cola supera 128 bytes (FIFO de la UART), la
+CPU espera</td>
+</tr>
+<tr class="odd">
+<td>Ejecución</td>
+<td>Reloj virtual: se pueden ejecutar varios comandos dentro de un mismo
+paso de simulación, cada uno en su instante</td>
+</tr>
+<tr class="even">
+<td>Medición</td>
+<td>Espera hasta la próxima trama del TFMini‑S según su frecuencia (fase
+aleatoria), más 0,78 ms. Si la espera supera 1200 µs: <em>timeout</em>
+(H‑17)</td>
+</tr>
+<tr class="odd">
+<td>Movimiento</td>
+<td><code>pulsos × 2 × timeStep</code>, con la torreta animada durante
+el movimiento</td>
+</tr>
+<tr class="even">
+<td>Pérdida de pasos</td>
+<td>Si <code>1e6 / (2·timeStep) / micropasos</code> supera el límite de
+arranque del motor, el eje no se mueve (H‑18)</td>
+</tr>
+<tr class="odd">
+<td>Accesos al TMC2208</td>
+<td>2 ms (configuración y estado)</td>
+</tr>
+<tr class="even">
+<td><code>firmware_actual</code></td>
+<td>2 s por vuelta de <code>loop()</code>, +1 s en estado y en reset,
+tiempo del texto de depuración aunque no se envíe</td>
+</tr>
+</tbody>
+</table>
+<p>En la consola de CoppeliaSim se informa cada 10 s la velocidad de
+adquisición, los comandos procesados, los <em>timeouts</em> del TFMini‑S
+y las pérdidas de pasos.</p>
+<h2 id="52-parámetros-nuevos-de-cfg">5.2 Parámetros nuevos de
+<code>CFG</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Por defecto</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PERFIL</code></td>
+<td><code>'firmware_optimizado'</code></td>
+<td><code>'firmware_actual'</code>, <code>'firmware_optimizado'</code> o
+<code>'ideal'</code></td>
+</tr>
+<tr class="even">
+<td><code>EMULATE_LOOP_DELAY</code>, <code>TIMING</code></td>
+<td><code>nil</code></td>
+<td><code>nil</code> = los decide el perfil. Se pueden forzar como en
+v1.2</td>
+</tr>
+<tr class="odd">
+<td><code>UART_BPS</code>, <code>TFMINI_UART_BPS</code></td>
+<td>115200</td>
+<td>Velocidad de los enlaces serie</td>
+</tr>
+<tr class="even">
+<td><code>TFMINI_RATE_MAX</code></td>
+<td>1000</td>
+<td>Frecuencia máxima real del TFMini‑S</td>
+</tr>
+<tr class="odd">
+<td><code>FW_FRAME_TIMEOUT_US</code></td>
+<td>1200</td>
+<td>Timeout de <code>find_frame_start_TFmini()</code></td>
+</tr>
+<tr class="even">
+<td><code>CMD_OVERHEAD_US</code>, <code>TMC_UART_US</code></td>
+<td>50, 2000</td>
+<td>Procesamiento de un comando y acceso al TMC2208</td>
+</tr>
+<tr class="odd">
+<td><code>STALL_MODEL</code></td>
+<td><code>true</code></td>
+<td>Activa la pérdida de pasos</td>
+</tr>
+<tr class="even">
+<td><code>NEMA17_MAX_FULLSTEP_HZ</code></td>
+<td>600</td>
+<td>Límite de arranque del NEMA17 <strong>(estimado)</strong></td>
+</tr>
+<tr class="odd">
+<td><code>MICRO_MAX_FULLSTEP_HZ</code></td>
+<td>600</td>
+<td>Límite de arranque del micromotor (hoja de datos)</td>
+</tr>
+<tr class="even">
+<td><code>WARN_DT_S</code></td>
+<td>0,010</td>
+<td>Avisa si el paso de simulación es mayor</td>
+</tr>
+</tbody>
+</table>
+<h2 id="53-cambios-en-el-cliente-v13">5.3 Cambios en el cliente
+v1.3</h2>
+<ul>
+<li><strong>Encadena</strong> "mover giro + medir" sin esperar la
+respuesta intermedia. Se ahorra una ida y vuelta por punto.
+<code>--sin-encadenar</code> vuelve al comportamiento de v1.2.</li>
+<li>Corrige una espera de 50 ms al buscar una respuesta que ya había
+llegado.</li>
+<li>Columna <code>t_s</code> en el CSV (tiempo de cada punto desde el
+inicio del barrido), med/s y tiempo restante en el progreso, y un
+resumen al final.</li>
+<li>Descarta las mediciones inválidas (0 cm o intensidad 0), que son los
+<em>timeouts</em> de H‑17.</li>
+<li><code>--repetir N</code> repite el barrido y guarda
+<code>salida_001.ply</code>, <code>salida_002.ply</code>, …, para seguir
+un objeto que se mueve.</li>
+<li>Avisa si el ángulo real de un movimiento difiere del pedido (pérdida
+de pasos, fin de recorrido o posición no sincronizada).</li>
+</ul>
+<h1 id="6-escena-grande-con-el-robot-minipi">6. Escena grande con el
+robot MiniPI</h1>
+<h2 id="61-salón">6.1 Salón</h2>
+<p><code>python build_giar_lidar_model_v1.4.py --escena-grande</code>
+construye el LIDAR en el origen y un salón de <strong>10 × 8 × 3
+m</strong> (x de −4 a 6 m, y de −3 a 5 m). Tiene:</p>
+<ul>
+<li>puerta de 1 × 2,1 m en la pared x = −4 m;</li>
+<li>dos columnas de Ø0,4 m;</li>
+<li>mesa con cuatro patas, estantería y dos cajas;</li>
+<li>techo y pared y = −3 m semitransparentes, para ver el interior.</li>
+</ul>
+<p>Todo es detectable por el TFMini‑S. La pared más lejana está a 7,8 m,
+dentro del alcance del sensor. La escena se guarda en
+<code>CoppeliaSim/scenes/GIAR_LIDAR_Escena_Grande_v1.0.ttt</code>.</p>
+<h2 id="62-robot-minipi-utnfrba">6.2 Robot MiniPI (UTN‑FRBA)</h2>
+<p>Datos del paper <em>MiniPI: Plataforma Inteligente de Tamaño
+Reducido</em> (UTN‑FRBA):</p>
+<ul>
+<li><strong>100 × 100 mm</strong>, ~500 g, estructura de acrílico de
+alto impacto;</li>
+<li><strong>tracción diferencial</strong> con motorreductores Pololu 25D
+47:1 con encoder de 48 CPR;</li>
+<li>velocidad máxima de 1,2 m/s;</li>
+<li>4 sensores CNY70, sensor IR Sharp GP2Y0A21 (10 a 80 cm) y sonar
+LV‑MaxSonar‑EZ1;</li>
+<li>placa LPC2148 con FreeRTOS.</li>
+</ul>
+<p>El modelo es una aproximación con primitivas:</p>
+<ul>
+<li>dos placas de acrílico celeste semitransparente con cuatro
+separadores;</li>
+<li>dos motores, dos ruedas con una marca amarilla para ver el giro, y
+rueda loca trasera;</li>
+<li>Sharp y MaxSonar adelante, CNY70 abajo, placa LPC2148 y pack de
+baterías.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>Dato <strong>supuesto</strong> (no está en el paper)</th>
+<th>Valor usado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Altura total</td>
+<td>~90 mm (placas a 46,5 y 86,5 mm)</td>
+</tr>
+<tr class="even">
+<td>Ruedas</td>
+<td>Ø42 × 19 mm</td>
+</tr>
+<tr class="odd">
+<td>Trocha</td>
+<td>81 mm</td>
+</tr>
+<tr class="even">
+<td>Ubicación de motores y rueda loca</td>
+<td>Aproximada</td>
+</tr>
+</tbody>
+</table>
+<p><code>--escala-minipi 3</code> lo agranda (por ejemplo, para verlo
+mejor en el banco).</p>
+<h2 id="63-recorrido-preestablecido">6.3 Recorrido preestablecido</h2>
+<p>El script <code>minipi_recorrido_v1.0.lua</code> mueve el robot en
+forma cinemática. Recorre el rectángulo (1,5; 1,0) → (3,5; 1,0) → (3,5;
+2,5) → (1,5; 2,5) y vuelve a empezar:</p>
+<ul>
+<li>avanza a <strong>0,05 m/s</strong>;</li>
+<li>gira en el lugar a 20°/s en cada esquina;</li>
+<li>tarda <strong>~158 s por vuelta</strong>;</li>
+<li>las ruedas giran según la velocidad de cada una;</li>
+<li>el recorrido se dibuja en el piso.</li>
+</ul>
+<p>Los puntos, la velocidad, la pausa en cada punto y la repetición se
+cambian en la tabla <code>ROBOT</code> del script. Al llegar a cada
+punto escribe el tiempo en la consola.</p>
+<h2 id="64-cómo-escanear-el-robot">6.4 Cómo escanear el robot</h2>
+<p>El haz está a 138 mm del piso y el robot mide ~90 mm. Con inclinación
+0° el haz le pasa por arriba, así que hay que barrer <strong>hacia
+abajo</strong>. El robot ocupa 1,4° de giro a 4 m, por eso se usa un
+paso de 0,5°.</p>
+<pre><code>python giar_lidar_client_v1.3.py --tcp 127.0.0.1:5005 escanear --giro -80 -25 0.5 --incl -4 -0.5 0.5 --repetir 5 --salida minipi.ply</code></pre>
+<p>Cada barrido son 888 puntos. Tardan <strong>~13,5 s</strong> en la
+simulación (dt = 5 ms) y <strong>~10 s</strong> estimados en el equipo
+real con firmware optimizado. Con el firmware actual tardarían
+<strong>~1 h</strong>.</p>
+<p><img src="Figuras/escena_grande_minipi_v1.0.png"
+alt="Figura 1. Izquierda: barrido completo del salón. Derecha: tres barridos seguidos del sector del robot; el MiniPI avanza ~0,7 m entre barridos sobre el lado y = 1 m del recorrido." /></p>
+<p><strong>Observación:</strong> en un barrido de 14 s el robot se mueve
+0,7 m, así que sus puntos quedan <strong>corridos</strong> (en el
+barrido 1 ocupan 35 cm de largo para un robot de 10 cm). Pasaría igual
+con el equipo real. Para objetos en movimiento conviene un sector chico,
+pocas filas de inclinación y el firmware optimizado.</p>
+<h1 id="7-validación">7. Validación</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Prueba (banco v1.2 + cliente v1.3)</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Barrido de 273 puntos, perfil optimizado, dt = 5 ms</td>
+<td>35 ms/punto estable (266 de 272 intervalos), 0 inválidas ✔</td>
+</tr>
+<tr class="even">
+<td>Mismo barrido sin encadenar</td>
+<td>48 ms/punto ✔ (el encadenado ahorra ~27 %)</td>
+</tr>
+<tr class="odd">
+<td>Perfil <code>firmware_actual</code></td>
+<td>3,64 s/punto ✔</td>
+</tr>
+<tr class="even">
+<td>dt = 50 ms</td>
+<td>110 ms/punto. El script avisa que dt es grande ✔</td>
+</tr>
+<tr class="odd">
+<td>TFMini‑S a 100 Hz / 1000 Hz</td>
+<td>40 de 40 inválidas / 0 de 40 ✔ (H‑17)</td>
+</tr>
+<tr class="even">
+<td><code>timeStep</code> = 20 µs en el giro</td>
+<td>Aviso de pérdida de pasos; el eje no se mueve ✔ (H‑18)</td>
+</tr>
+<tr class="odd">
+<td>Estado, Hall, límite de inclinación, eco de muestras, modo
+compatible con texto</td>
+<td>Sin cambios respecto de v1.2 ✔</td>
+</tr>
+<tr class="even">
+<td>Escena grande, 3 barridos del sector del robot</td>
+<td>El MiniPI se detecta en x = 1,93 → 2,67 → 3,40 m sobre y = 0,99 m
+(recorrido real y = 1,0 m), z máx. 79 mm ✔</td>
+</tr>
+<tr class="odd">
+<td>Script del MiniPI (200 s de simulación)</td>
+<td>Llega a los puntos en 40,0 / 74,5 / 118,9 / 153,4 s; vuelta de 158 s
+✔</td>
+</tr>
+<tr class="even">
+<td>Constructor v1.4 con una imitación de la API</td>
+<td>115 objetos, 3 scripts, escala ×3 aplicada a ruedas y trocha ✔</td>
+</tr>
+</tbody>
+</table>
+<p>Falta probar en CoppeliaSim: el constructor v1.4 (dt, tiempo real,
+primitivas esféricas, juntas de las ruedas) y el script del MiniPI.</p>
+<h1 id="8-pendientes">8. Pendientes</h1>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Pendiente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P‑06</td>
+<td>Medir en el equipo real el <code>timeStep</code> mínimo sin pérdida
+de pasos de ambos motores (hoy 600 pasos/s del NEMA17 es una
+estimación)</td>
+</tr>
+<tr class="even">
+<td>P‑07</td>
+<td>Medir en el equipo real el tiempo por punto con el firmware
+optimizado, para calibrar <code>CMD_OVERHEAD_US</code> y la latencia
+USB</td>
+</tr>
+<tr class="odd">
+<td>P‑08</td>
+<td>Confirmar con el autor o con fotos del MiniPI la altura, el diámetro
+de rueda y la trocha</td>
+</tr>
+<tr class="even">
+<td>P‑09</td>
+<td>Decidir si se corrigen H‑15 a H‑18 en el firmware (requiere
+aprobación: fuera de <code>Simulation/</code>)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="9-referencias">9. Referencias</h1>
+<ol type="1">
+<li>Benewake / SparkFun, <em>TFmini‑S LiDAR Module Datasheet</em>: <a
+href="https://cdn.sparkfun.com/assets/1/3/a/3/c/TFmini-S_LiDAR_Module_Datasheet.pdf">https://cdn.sparkfun.com/assets/1/3/a/3/c/TFmini-S_LiDAR_Module_Datasheet.pdf</a></li>
+<li>UTN‑FRBA, <em>MiniPI: Plataforma Inteligente de Tamaño
+Reducido</em>: <a
+href="https://www.academia.edu/17512038/MiniPI_Plataforma_Inteligente_de_Tama%C3%B1o_Reducido">https://www.academia.edu/17512038/MiniPI_Plataforma_Inteligente_de_Tama%C3%B1o_Reducido</a></li>
+<li>Repositorio GIAR‑Low_Cost_3D_LIDAR:
+<code>Software/src/main.cpp</code>, hojas de datos de los motores (ver
+SIM‑001).</li>
+<li>SIM‑001 Análisis del repositorio, SIM‑002 Manual del LIDAR virtual,
+SIM‑003 Protocolo de comunicación.</li>
+</ol>
+</body>
+</html>

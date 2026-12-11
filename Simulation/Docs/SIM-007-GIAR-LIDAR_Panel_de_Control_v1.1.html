@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Panel de control v1.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Panel de control v1.1</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#giar-low-cost-3d-lidar--panel-de-control"
+id="toc-giar-low-cost-3d-lidar--panel-de-control">GIAR Low Cost 3D LiDAR
+— Panel de control</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+</ul></li>
+<li><a href="#1-resumen" id="toc-1-resumen">1. Resumen</a></li>
+<li><a href="#2-cómo-se-ejecuta" id="toc-2-cómo-se-ejecuta">2. Cómo se
+ejecuta</a></li>
+<li><a href="#3-conexión-transparente"
+id="toc-3-conexión-transparente">3. Conexión transparente</a></li>
+<li><a href="#4-tarjetas-del-panel" id="toc-4-tarjetas-del-panel">4.
+Tarjetas del panel</a>
+<ul>
+<li><a href="#41-tfminis" id="toc-41-tfminis">4.1 TFMini‑S</a></li>
+<li><a href="#42-motores" id="toc-42-motores">4.2 Motores</a></li>
+<li><a href="#43-inicialización-hall--offset"
+id="toc-43-inicialización-hall--offset">4.3 Inicialización (Hall +
+offset)</a></li>
+<li><a href="#44-barridos-y-vista-3d"
+id="toc-44-barridos-y-vista-3d">4.4 Barridos y vista 3D</a>
+<ul>
+<li><a href="#441-estilo-del-gráfico"
+id="toc-441-estilo-del-gráfico">4.4.1 Estilo del gráfico</a></li>
+</ul></li>
+<li><a href="#45-tramas-del-protocolo"
+id="toc-45-tramas-del-protocolo">4.5 Tramas del protocolo</a></li>
+<li><a href="#46-registro-tx--rx" id="toc-46-registro-tx--rx">4.6
+Registro TX / RX</a></li>
+</ul></li>
+<li><a href="#5-arquitectura" id="toc-5-arquitectura">5.
+Arquitectura</a></li>
+<li><a href="#6-pruebas-realizadas" id="toc-6-pruebas-realizadas">6.
+Pruebas realizadas</a></li>
+<li><a href="#7-pendientes" id="toc-7-pendientes">7. Pendientes</a></li>
+</ul>
+</nav>
+<h1 id="giar-low-cost-3d-lidar--panel-de-control">GIAR Low Cost 3D LiDAR
+— Panel de control</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-007<br />
+<strong>Versión:</strong> 1.1<br />
+<strong>Fecha:</strong> 12/12/2026<br />
+<strong>Estado:</strong> Implementado
+(<code>giar_lidar_panel_v1.1.py</code>) y probado contra el banco de
+pruebas (<code>mock_coppelia_esp32_v1.5.py</code>, que ejecuta el mismo
+Lua que CoppeliaSim) por TCP y por un puerto serie virtual. Falta
+probarlo con CoppeliaSim EDU y con el LIDAR real.<br />
+<strong>Alcance:</strong> Programa externo al simulador para probar
+todas las funciones del LIDAR con botones: conexión, TFMini‑S, motores,
+micropasos, offsets e inicialización con los Hall, barridos con la nube
+3D dentro del panel, catálogo de tramas y registro TX/RX.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>12/12/2026</td>
+<td>Primera versión.</td>
+<td>Emitido para revisión</td>
+</tr>
+<tr class="even">
+<td>1.1</td>
+<td>12/12/2026</td>
+<td>Panel v1.1: la unidad va después de cada valor en los campos de los
+motores (§4.2). Estilos del gráfico: fondo, paleta, color por distancia,
+altura o intensidad, rango mín/máx calibrable, tamaño de punto y barra
+de colores (§4.4.1).</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h1 id="1-resumen">1. Resumen</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Pregunta</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>¿Qué es?</td>
+<td>Una pantalla de control que corre <strong>fuera</strong> del
+simulador. Es un programa Python que abre una página en el
+navegador</td>
+</tr>
+<tr class="even">
+<td>¿Con qué se conecta?</td>
+<td>Con el LIDAR virtual (TCP 127.0.0.1:5005), con el LIDAR real por
+WiFi (TCP a la IP del ESP32) o por USB (puerto COM). Se elige en la
+tarjeta <em>Conexión</em>; el resto del panel es igual para los
+tres</td>
+</tr>
+<tr class="odd">
+<td>¿Qué hace?</td>
+<td>Mide, cambia la tasa del TFMini‑S, mueve los motores en grados o en
+pulsos, cambia timeStep, micropasos y corriente, lee los Hall, lee,
+carga y calibra los offsets, inicializa (general o por motor), hace 5
+tipos de barrido y los grafica en 3D, y envía cualquier trama en
+hexadecimal</td>
+</tr>
+<tr class="even">
+<td>¿Qué necesita?</td>
+<td>Python 3 con numpy y matplotlib (los mismos que el cliente).
+pyserial sólo para USB. No usa bibliotecas web: el servidor es el de la
+biblioteca estándar</td>
+</tr>
+<tr class="odd">
+<td>¿Dónde guarda?</td>
+<td>En <code>Simulation/Python/panel_salidas/</code>: un
+<code>.ply</code> y un <code>.csv</code> por barrido; en
+<em>bordes</em>, además el mapa 2.5D (<code>_mapa.png</code> y
+<code>_mapa.json</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="Figuras/panel_control_v1.1.png"
+alt="Panel de control conectado al banco de pruebas, después de un barrido continuo de ±90° × −14..10°" /></p>
+<p><em>Figura 1. Panel conectado al banco de pruebas después de un
+barrido continuo de −180..90° × −14..25° cada 2° a 1000 Hz, coloreado
+por distancia al LIDAR con la paleta Turbo (rango automático 0,55 a 6,71
+m).</em></p>
+<h1 id="2-cómo-se-ejecuta">2. Cómo se ejecuta</h1>
+<pre><code>cd Simulation\Python
+python giar_lidar_panel_v1.1.py</code></pre>
+<p>Se abre el navegador en <code>http://127.0.0.1:8050/</code>.
+Opciones:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Opción</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--puerto-web 8060</code></td>
+<td>Otro puerto para la página, si el 8050 está ocupado</td>
+</tr>
+<tr class="even">
+<td><code>--sin-navegador</code></td>
+<td>No abre el navegador; se entra a mano a la dirección</td>
+</tr>
+</tbody>
+</table>
+<p>Para cerrarlo, Ctrl+C en la consola. Si se recarga la página, el
+panel recupera la conexión, el estado y la última nube.</p>
+<p>El panel usa la clase <code>GiarLidar</code> de
+<code>giar_lidar_client_v1.6.py</code>, así que habla exactamente el
+mismo protocolo (SIM‑003 v1.3) y los dos archivos tienen que estar en la
+misma carpeta.</p>
+<h1 id="3-conexión-transparente">3. Conexión transparente</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Destino</th>
+<th>Qué se elige en el panel</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LIDAR virtual (CoppeliaSim)</td>
+<td>TCP, IP <code>127.0.0.1</code>, puerto <code>5005</code></td>
+<td>Simulación en la misma PC</td>
+</tr>
+<tr class="even">
+<td>LIDAR virtual en otra PC</td>
+<td>TCP, IP de esa PC, puerto <code>5005</code></td>
+<td>Simulación en un servidor del laboratorio</td>
+</tr>
+<tr class="odd">
+<td>LIDAR real por WiFi</td>
+<td>TCP, IP del ESP32, el puerto que use el firmware</td>
+<td><code>192.168.1.50</code> : <code>5005</code></td>
+</tr>
+<tr class="even">
+<td>LIDAR real por USB</td>
+<td>USB (serie), puerto COM y velocidad</td>
+<td><code>COM5</code>, 115200 bps</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>El botón ⟳ actualiza la lista de puertos COM.</li>
+<li>Al abrir el puerto serie se esperan 2 s, porque el ESP32 se
+reinicia.</li>
+<li><strong>16 bits:</strong> <em>firmware</em> (HH·255+LL, como
+<code>main.cpp</code>) o <em>estándar</em> (HH·256+LL).</li>
+<li><strong>extensiones:</strong> se marca si el equipo tiene las
+extensiones v1.x a v3.0 (estado de los motores, barrido embebido,
+offsets e inicialización). El LIDAR virtual las tiene. El firmware real
+todavía no (SIM‑003 §9); sin ellas sólo funcionan medir, muestras/s,
+reinicio, mover, timeStep, micropasos, corriente, Hall y el barrido
+punto a punto.</li>
+</ul>
+<p>Al conectar, el panel lee el estado de los dos motores y los dos
+offsets.</p>
+<h1 id="4-tarjetas-del-panel">4. Tarjetas del panel</h1>
+<h2 id="41-tfminis">4.1 TFMini‑S</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>Trama</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Medir</td>
+<td><code>59 59 06 01 01 BA</code> → distancia en cm, intensidad,
+temperatura. <code>-1 (sin blanco)</code> si responde
+<code>FF FF</code></td>
+</tr>
+<tr class="even">
+<td>Muestras/s + Aplicar</td>
+<td><code>01 03</code> con el valor (1 a 1200; 0 o más de 1200 se
+rechazan)</td>
+</tr>
+<tr class="odd">
+<td>Reiniciar</td>
+<td><code>01 02</code> (el TFMini‑S vuelve a 100 Hz)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-motores">4.2 Motores</h2>
+<p>Una sección para el giro (NEMA17) y otra para la inclinación
+(micromotor):</p>
+<ul>
+<li><strong>Estado:</strong> ángulo, pulsos, micropasos, timeStep,
+corriente, última DIR, ocupado y Hall (<code>02 01</code>).</li>
+<li><strong>° − / + :</strong> mueve los grados del campo en un sentido
+u otro. <strong>Ir a</strong> va al ángulo absoluto; <strong>0°</strong>
+vuelve al frente. <strong>Hall</strong> lee el sensor (00 imán, 01
+libre).</li>
+<li><strong>pulsos + DIR + Mover:</strong> mueve una cantidad exacta de
+pulsos (<code>02 06</code>).</li>
+<li><strong>timeStep [µs], micropasos, corriente [mA] +
+Aplicar:</strong> <code>02 02</code>, <code>02 04</code> (1, 2, 4, 8,
+16, 32, 64 o 128; sin unidad) y <code>02 05</code>. Cada campo muestra
+la unidad después del valor: <em>timeStep 100 µs</em>, <em>micropasos
+16</em>, <em>corriente 400 mA</em>. Al cambiar los micropasos el ESP32
+reescala los pulsos para conservar el ángulo.</li>
+</ul>
+<h2 id="43-inicialización-hall--offset">4.3 Inicialización (Hall +
+offset)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Botón</th>
+<th>Qué hace</th>
+<th>Trama</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inicializar general</td>
+<td>Inclinación y después giro</td>
+<td><code>59 59 07 02 09 FF C3</code></td>
+</tr>
+<tr class="even">
+<td>Sólo giro / Sólo inclinación</td>
+<td>Un motor</td>
+<td><code>02 09 00</code> / <code>02 09 01</code></td>
+</tr>
+<tr class="odd">
+<td>Leer</td>
+<td>Lee los dos offsets y muestra su equivalente en grados</td>
+<td><code>59 59 07 02 07 FF C1</code></td>
+</tr>
+<tr class="even">
+<td>Cargar</td>
+<td>Escribe el offset del campo (pulsos al µP actual) y la DIR de
+búsqueda</td>
+<td><code>02 08 M DIR O0..O3</code></td>
+</tr>
+<tr class="odd">
+<td>Calibrar aquí</td>
+<td>Toma la posición ACTUAL como 0°: busca el Hall, mide los pasos y
+guarda el offset. Pide confirmación</td>
+<td><code>02 09</code> + <code>02 08</code></td>
+</tr>
+</tbody>
+</table>
+<p>Valores por defecto a 16 µP: giro 4889 pulsos (88,0°) y inclinación
+1890 pulsos (18,0°), búsqueda DIR 01 (giro horario, inclinación hacia
+arriba). El detalle está en SIM‑006 v1.1 §10.</p>
+<h2 id="44-barridos-y-vista-3d">4.4 Barridos y vista 3D</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Qué hace</th>
+<th>Campos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Embebido continuo</td>
+<td>El ESP32 mide al vuelo mientras gira (extensión v2.0)</td>
+<td>giro, inclinación, Hz, envío (en vivo o al buffer), vel</td>
+</tr>
+<tr class="even">
+<td>Embebido en grilla</td>
+<td>Para en cada punto y mide</td>
+<td>giro, inclinación, Hz, envío, formato</td>
+</tr>
+<tr class="odd">
+<td>Cono fino</td>
+<td>Barrido en espiral alrededor de un punto</td>
+<td>centro giro/incl, radio y paso <strong>en grados</strong> (el panel
+muestra cuánto cubre a 1 m)</td>
+</tr>
+<tr class="even">
+<td>Punto a punto (PC)</td>
+<td>La PC mueve y mide cada punto; funciona también con el firmware
+actual</td>
+<td>giro, inclinación</td>
+</tr>
+<tr class="odd">
+<td>Bordes y pozos</td>
+<td>Barrido grueso + análisis + conos finos + mapa 2.5D</td>
+<td>giro, inclinación, Hz, vel</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Los rangos se escriben como <em>inicio, fin, paso</em> en
+grados.</li>
+<li><strong>Iniciar barrido</strong> limpia la vista; los puntos
+aparecen a medida que llegan.</li>
+<li><strong>Abortar</strong> corta el barrido (<code>03 06</code>) y
+conserva lo medido.</li>
+<li>Al terminar se muestran los archivos guardados y, en
+<em>bordes</em>, las regiones encontradas. El botón <strong>Mapa
+2.5D</strong> muestra el mapa.</li>
+<li><strong>Vista:</strong> arrastrar = girar, rueda = zoom, clic
+derecho = mover, doble clic = centrar. Botones 3D, Superior, Frente y
+Lateral. El color indica la altura. Los ejes son los del LIDAR (Y
+adelante, hacia los LED); el punto rojo es el láser.</li>
+</ul>
+<h3 id="441-estilo-del-gráfico">4.4.1 Estilo del gráfico</h3>
+<p>El recuadro <strong>Estilo</strong> (arriba a la derecha de la vista;
+se pliega con un clic en el título) cambia cómo se ve la nube. La
+elección se guarda en el navegador.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Grupo</th>
+<th>Opciones</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fondo</td>
+<td>Oscuro, Gris, Claro</td>
+<td>Claro sirve para proyectar o imprimir</td>
+</tr>
+<tr class="even">
+<td>Paleta</td>
+<td>Turbo, Arcoíris, Calor, Viridis, Grises</td>
+<td>Turbo y Arcoíris tienen más contraste; Viridis y Grises se leen bien
+impresos</td>
+</tr>
+<tr class="odd">
+<td>Color por</td>
+<td>Distancia al LIDAR, Altura (z), Intensidad</td>
+<td>Distancia separa lo cercano de lo lejano; altura muestra el piso,
+los pozos y los obstáculos</td>
+</tr>
+<tr class="even">
+<td>Rango</td>
+<td>mínimo y máximo, <strong>Auto</strong>,
+<strong>Invertir</strong></td>
+<td>Auto toma del 2 % al 98 % de los valores. Escribir un mínimo y un
+máximo calibra la escala a mano: todo lo que está por debajo del mínimo
+toma el primer color y lo que está por encima del máximo, el último. Por
+ejemplo, 1 a 3 m reparte toda la paleta entre 1 y 3 m. Invertir da
+vuelta la paleta</td>
+</tr>
+<tr class="odd">
+<td>Punto</td>
+<td>0,5 a 5 px</td>
+<td>Puntos más grandes para nubes ralas, más chicos para nubes
+densas</td>
+</tr>
+</tbody>
+</table>
+<p>La barra de colores, abajo a la derecha, muestra el rango vigente con
+su unidad.</p>
+<p><img src="Figuras/panel_control_claro_v1.1.png"
+alt="Fondo claro, paleta Arcoíris, color por altura: cono fino sobre el piso" /></p>
+<p><em>Figura 2. Fondo claro, paleta Arcoíris y color por altura después
+de un cono de radio 6° y paso 0,25° (4906 muestras en 7,2 s).</em></p>
+<p>Tiempos medidos en el banco (escena de 10 × 10 m):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Barrido</th>
+<th>Muestras</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continuo −60..60 × −14..10 cada 2°, 1000 Hz</td>
+<td>17333</td>
+<td>18,7 s</td>
+</tr>
+<tr class="even">
+<td>Continuo −90..90 × −14..10 cada 2°, 1000 Hz</td>
+<td>26000</td>
+<td>27,9 s</td>
+</tr>
+<tr class="odd">
+<td>Grilla al buffer −30..30 cada 3° × −10..0 cada 5°</td>
+<td>63</td>
+<td>3,4 s</td>
+</tr>
+<tr class="even">
+<td>Cono radio 4°, paso 0,5°</td>
+<td>1023</td>
+<td>1,6 s</td>
+</tr>
+<tr class="odd">
+<td>Punto a punto −20..20 cada 5° × −10..0 cada 5°</td>
+<td>27</td>
+<td>2,2 s</td>
+</tr>
+<tr class="even">
+<td>Bordes −60..60 × −14..4</td>
+<td>28218 puntos, 5 regiones</td>
+<td>36 s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="45-tramas-del-protocolo">4.5 Tramas del protocolo</h2>
+<ul>
+<li><strong>Catálogo:</strong> todos los comandos (LIDAR, motores,
+inicialización, Hall, barrido) con su trama de ejemplo y la respuesta
+esperada. Al elegir uno se copia la trama.</li>
+<li><strong>Calcular CHK:</strong> escribir
+<code>59 59 LONG DISP CMD datos</code> (con o sin CHK) y el panel
+corrige LONG y agrega el CHK (suma mod 256).</li>
+<li><strong>Enviar:</strong> manda la trama y muestra las respuestas
+binarias recibidas durante <em>espera</em> segundos (para inicializar
+conviene 20 s).</li>
+</ul>
+<h2 id="46-registro-tx--rx">4.6 Registro TX / RX</h2>
+<p>Todo lo que se transmite (TX, azul) y recibe (RX, verde), con hora,
+más los mensajes del ESP32 y del panel. Los filtros ocultan TX, RX o
+mensajes; <em>Borrar</em> limpia la vista.</p>
+<h1 id="5-arquitectura">5. Arquitectura</h1>
+<pre><code>navegador (HTML + JS, vista 3D en canvas)
+      │  HTTP local 127.0.0.1:8050, JSON
+giar_lidar_panel_v1.1.py  (servidor de la biblioteca estándar)
+      │  clase GiarLidar de giar_lidar_client_v1.6.py
+transporte TCP ──► CoppeliaSim (esp32_virtual_v1.6.lua) o ESP32 real por WiFi
+transporte serie ─► ESP32 real por USB</code></pre>
+<ul>
+<li>Un solo comando por vez sobre el LIDAR; mientras corre un barrido o
+una inicialización los demás botones responden "El LIDAR está
+ocupado".</li>
+<li>La página sólo escucha en 127.0.0.1: no queda expuesta a la
+red.</li>
+<li>La API es <code>POST /api/&lt;acción&gt;</code> con JSON. Acciones:
+<code>sesion</code>, <code>conectar</code>, <code>desconectar</code>,
+<code>puertos</code>, <code>estado</code>, <code>medir</code>,
+<code>muestras</code>, <code>reset_lidar</code>, <code>mover</code>,
+<code>config</code>, <code>hall</code>, <code>offset_leer</code>,
+<code>offset_escribir</code>, <code>offset_calibrar</code>,
+<code>inicializar</code>, <code>raw</code>, <code>comandos</code>,
+<code>log</code>, <code>barrido</code>, <code>abortar</code>,
+<code>trabajo</code>. Sirve para automatizar pruebas desde otro
+programa.</li>
+</ul>
+<h1 id="6-pruebas-realizadas">6. Pruebas realizadas</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Prueba</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conexión TCP al banco, estado de los dos motores y offsets</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>Medir, mover en grados y en pulsos, micropasos 16 → 32 → 16 (el
+ángulo se conserva: 6,408°)</td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td>Leer, cargar y calibrar offsets; inicialización general (ambos ejes
+a 0,000°)</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>Trama <code>59 59 07 02 07 FF C1</code> desde el catálogo</td>
+<td>2 respuestas correctas</td>
+</tr>
+<tr class="odd">
+<td>Los 5 tipos de barrido, con la nube en el panel</td>
+<td>OK (tabla §4.4)</td>
+</tr>
+<tr class="even">
+<td>Abortar un barrido continuo a los 3 s</td>
+<td>Corta y guarda 1784 puntos</td>
+</tr>
+<tr class="odd">
+<td>Conexión <strong>USB</strong> con un puerto serie virtual unido al
+banco: medir, offsets, mover y cono</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>Recargar la página con la sesión abierta</td>
+<td>Recupera conexión, estado y nube</td>
+</tr>
+</tbody>
+</table>
+<h1 id="7-pendientes">7. Pendientes</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Id</th>
+<th>Pendiente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P-19</td>
+<td>Probar el panel con CoppeliaSim EDU y con el LIDAR real (WiFi y
+USB)</td>
+</tr>
+<tr class="even">
+<td>P-20</td>
+<td>Implementar las extensiones v1.x a v3.0 en el firmware para
+habilitar todo el panel con el equipo real</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

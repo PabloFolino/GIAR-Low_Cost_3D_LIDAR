@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Protocolo de comunicación PC ↔ ESP32 (real y virtual) v1.3</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Protocolo de comunicación PC
+↔︎ ESP32 (real y virtual) v1.3</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual"
+id="toc-giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual">GIAR
+Low Cost 3D LiDAR — Protocolo de comunicación PC ↔︎ ESP32 (real y
+virtual)</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+<li><a href="#criterios-de-lectura"
+id="toc-criterios-de-lectura">Criterios de lectura</a></li>
+</ul></li>
+<li><a href="#1-transporte" id="toc-1-transporte">1. Transporte</a></li>
+<li><a href="#2-formato-de-trama" id="toc-2-formato-de-trama">2. Formato
+de trama</a>
+<ul>
+<li><a href="#21-valores-de-16-bits-hallazgo-h01"
+id="toc-21-valores-de-16-bits-hallazgo-h01">2.1 Valores de 16 bits
+(hallazgo H‑01)</a></li>
+</ul></li>
+<li><a href="#3-comandos-del-lidar-disp--01"
+id="toc-3-comandos-del-lidar-disp--01">3. Comandos del LIDAR (DISP =
+01)</a>
+<ul>
+<li><a href="#30-reglas-del-tfminis-pedido-del-11122026"
+id="toc-30-reglas-del-tfminis-pedido-del-11122026">3.0 Reglas del
+TFMini‑S (pedido del 11/12/2026)</a></li>
+<li><a href="#31-respuesta-de-medición"
+id="toc-31-respuesta-de-medición">3.1 Respuesta de medición</a></li>
+</ul></li>
+<li><a href="#4-comandos-de-motores-disp--02"
+id="toc-4-comandos-de-motores-disp--02">4. Comandos de motores (DISP =
+02)</a>
+<ul>
+<li><a href="#41-extensión-v10-estado-del-motor-respuesta-a-0201"
+id="toc-41-extensión-v10-estado-del-motor-respuesta-a-0201">4.1
+EXTENSIÓN v1.0: estado del motor (respuesta a 02/01)</a></li>
+<li><a href="#42-extensión-v10-fin-de-movimiento-después-de-0206"
+id="toc-42-extensión-v10-fin-de-movimiento-después-de-0206">4.2
+EXTENSIÓN v1.0: fin de movimiento (después de 02/06)</a></li>
+<li><a
+href="#43-extensión-v30-inicialización-con-los-hall-y-offsets-en-memoria"
+id="toc-43-extensión-v30-inicialización-con-los-hall-y-offsets-en-memoria">4.3
+EXTENSIÓN v3.0: inicialización con los Hall y offsets en
+memoria</a></li>
+</ul></li>
+<li><a href="#5-extensión-v10-sensores-hall-disp--04-y-05"
+id="toc-5-extensión-v10-sensores-hall-disp--04-y-05">5. EXTENSIÓN v1.0:
+sensores Hall (DISP = 04 y 05)</a></li>
+<li><a href="#6-convenciones-geométricas"
+id="toc-6-convenciones-geométricas">6. Convenciones geométricas</a></li>
+<li><a href="#7-extensión-v20-barrido-embebido-disp--03"
+id="toc-7-extensión-v20-barrido-embebido-disp--03">7. EXTENSIÓN v2.0:
+barrido embebido (DISP = 03)</a>
+<ul>
+<li><a href="#71-formatos-de-muestra-y-bloques"
+id="toc-71-formatos-de-muestra-y-bloques">7.1 Formatos de muestra y
+bloques</a></li>
+<li><a href="#72-orden-de-los-puntos-de-la-grilla"
+id="toc-72-orden-de-los-puntos-de-la-grilla">7.2 Orden de los puntos de
+la grilla</a></li>
+<li><a href="#73-ejemplos" id="toc-73-ejemplos">7.3 Ejemplos</a></li>
+<li><a href="#74-límites" id="toc-74-límites">7.4 Límites</a></li>
+</ul></li>
+<li><a href="#8-verificación-automática"
+id="toc-8-verificación-automática">8. Verificación automática</a></li>
+<li><a
+href="#9-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual"
+id="toc-9-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual">9.
+Cambios sugeridos al firmware para igualar al LIDAR virtual</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--protocolo-de-comunicación-pc--esp32-real-y-virtual">GIAR
+Low Cost 3D LiDAR — Protocolo de comunicación PC ↔︎ ESP32 (real y
+virtual)</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-003<br />
+<strong>Versión:</strong> 1.3<br />
+<strong>Fecha:</strong> 12/12/2026<br />
+<strong>Estado:</strong> Protocolo del firmware actual documentado.
+Extensiones v1.0 (estado, fin de movimiento, Hall), v2.0 (barrido
+embebido) y v3.0 (inicialización con los Hall) implementadas en el LIDAR
+virtual y verificadas con <code>verificar_protocolo_v1.1.py</code> (53
+de 53 pruebas). Las extensiones todavía no están en el firmware
+real.<br />
+<strong>Alcance:</strong> Formato de trama, comandos, respuestas,
+codificación numérica, transporte (UART por USB o WiFi en el equipo
+real, TCP en el virtual) y tramas nuevas de barrido embebido.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>10/12/2026</td>
+<td>Documentación del protocolo de <code>Software/src/main.cpp</code> y
+definición de las extensiones v1.0 (estado de motor, fin de movimiento,
+sensores Hall).</td>
+<td>Emitido para revisión</td>
+</tr>
+<tr class="even">
+<td>1.1</td>
+<td>10/12/2026</td>
+<td>Sentido de DIR = 0 del giro confirmado por el usuario (hacia el lado
+opuesto al NEMA17); recorrido de la inclinación de ~90° (−15° a +75°),
+configurable.</td>
+<td>Emitido para revisión</td>
+</tr>
+<tr class="odd">
+<td>1.3</td>
+<td>12/12/2026</td>
+<td><strong>Frente del LIDAR = extremo de los LED</strong>: 0/0 = láser
+hacia los LED y paralelo al piso. Sensores Hall en su posición del CAD
+(giro −90°, inclinación +20°). <strong>EXTENSIÓN v3.0:
+inicialización</strong> con offsets en memoria (02/07 leer, 02/08
+escribir, 02/09 inicializar giro, inclinación o general). Radio del cono
+aclarado (grados).</td>
+<td>Emitido para revisión</td>
+</tr>
+<tr class="even">
+<td>1.2</td>
+<td>12/12/2026</td>
+<td>Muestras por segundo: 100 Hz por defecto, 1 a 1200 Hz aceptados
+(estable hasta 1000), el resto se rechaza; el reinicio vuelve a 100 Hz;
+−1 (<code>FF FF</code>) fuera de rango. Posición 0/0 = láser hacia
+adelante (+Y), como en Rhino. <strong>EXTENSIÓN v2.0: barrido embebido
+(DISP 03)</strong> con buffer, bloques, envío en vivo y cono fino.
+Sección 8 de verificación.</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h2 id="criterios-de-lectura">Criterios de lectura</h2>
+<ul>
+<li><strong>FIRMWARE:</strong> comportamiento del <code>main.cpp</code>
+actual, reproducido por el LIDAR virtual.</li>
+<li><strong>EXTENSIÓN v1.0:</strong> trama nueva, implementada sólo en
+el LIDAR virtual (<code>CFG.EXTENSIONS = true</code>). Se propone
+incorporarla al firmware.</li>
+<li><strong>EXTENSIÓN v3.0:</strong> inicialización con los sensores
+Hall (sección 4.3).</li>
+<li><strong>EXTENSIÓN v2.0:</strong> barrido embebido (sección 7). El
+diseño, los cálculos de ancho de banda y el uso para detectar pozos
+están en <strong>SIM-006</strong>.</li>
+<li>Todos los valores se escriben en hexadecimal salvo que se indique
+otra cosa.</li>
+</ul>
+<h1 id="1-transporte">1. Transporte</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Equipo</th>
+<th>Canal</th>
+<th>Parámetros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LIDAR real</td>
+<td>UART0 del ESP32 por USB</td>
+<td>115200 bps, 8N1</td>
+</tr>
+<tr class="even">
+<td>LIDAR real (futuro)</td>
+<td>WiFi del ESP32, socket TCP</td>
+<td>Mismo flujo de bytes que por USB. El cliente usa
+<code>--tcp IP:5005</code> igual que con el virtual</td>
+</tr>
+<tr class="odd">
+<td>LIDAR virtual</td>
+<td>TCP, el script de CoppeliaSim actúa como servidor</td>
+<td><code>0.0.0.0:5005</code> por defecto (<code>CFG.HOST</code>,
+<code>CFG.PORT</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>El flujo de bytes es <strong>idéntico</strong> en ambos casos. El
+cliente sólo cambia el transporte (<code>--serial COM5</code> o
+<code>--tcp 127.0.0.1:5005</code>). Por la UART real también llega texto
+de depuración (<code>LABEL_ON_*</code>). El LIDAR virtual lo imita si
+<code>CFG.DEBUG_TEXT = true</code>. El cliente separa texto y tramas
+buscando <code>59 59</code> y validando longitud y checksum.</p>
+<h1 id="2-formato-de-trama">2. Formato de trama</h1>
+<pre><code>59 59 | LONG | DISP | CMD | DATOS (0..n) | CHK</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59</code></td>
+<td>Encabezado</td>
+</tr>
+<tr class="even">
+<td><code>LONG</code></td>
+<td>Cantidad total de bytes de la trama, incluidos el encabezado y el
+checksum. <strong>PC → ESP32: máximo 15</strong> (buffer del firmware).
+ESP32 → PC: hasta 255 (bloques de datos de la v2.0)</td>
+</tr>
+<tr class="odd">
+<td><code>DISP</code></td>
+<td>01 LIDAR · 02 motores · 03 barrido embebido (ext. v2.0) · 04 Hall de
+giro (ext.) · 05 Hall de inclinación (ext.)</td>
+</tr>
+<tr class="even">
+<td><code>CMD</code></td>
+<td>Comando</td>
+</tr>
+<tr class="odd">
+<td><code>CHK</code></td>
+<td>Suma de todos los bytes anteriores, módulo 256</td>
+</tr>
+</tbody>
+</table>
+<h2 id="21-valores-de-16-bits-hallazgo-h01">2.1 Valores de 16 bits
+(hallazgo H‑01)</h2>
+<p>Se envían en el orden <code>LL HH</code>. El firmware actual los
+<strong>decodifica como <code>HH × 255 + LL</code></strong>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Modo (<code>CFG.DECODE_MODE</code> / <code>--modo</code>)</th>
+<th>Decodificación</th>
+<th>Ejemplo: 3200 pulsos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>firmware</code> (por defecto)</td>
+<td><code>HH*255 + LL</code></td>
+<td><code>8C 0C</code></td>
+</tr>
+<tr class="even">
+<td><code>estandar</code></td>
+<td><code>HH*256 + LL</code></td>
+<td><code>80 0C</code></td>
+</tr>
+</tbody>
+</table>
+<p>Las <strong>respuestas</strong> del ESP32 (distancia, intensidad,
+temperatura y los campos de las extensiones) siempre usan
+<code>HH*256 + LL</code>, porque el firmware las arma con
+<code>&amp; 0xFF</code> y <code>&gt;&gt; 8</code>. Los números de 32
+bits de las extensiones son enteros con signo en complemento a dos, con
+el byte menos significativo primero.</p>
+<h1 id="3-comandos-del-lidar-disp--01">3. Comandos del LIDAR (DISP =
+01)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Envío</th>
+<th>Acción</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><code>59 59 06 01 01 BA</code></td>
+<td>Medición simple</td>
+<td><code>59 59 0C 01 01 DL DH IL IH TL TH CHK</code> (ver 3.1)</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><code>59 59 06 01 02 BB</code></td>
+<td>Reinicia el TFMini‑S</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td><code>59 59 08 01 03 LL HH CHK</code> (p. ej.
+<code>59 59 08 01 03 64 00 22</code> = 100 Hz)</td>
+<td>Muestras por segundo</td>
+<td>Eco del valor <strong>vigente</strong>:
+<code>59 59 08 01 03 LL HH CHK</code> (×256)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="30-reglas-del-tfminis-pedido-del-11122026">3.0 Reglas del
+TFMini‑S (pedido del 11/12/2026)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Regla</th>
+<th>Comportamiento (LIDAR virtual v1.5 y cliente v1.5)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valor por defecto</td>
+<td><strong>100 Hz</strong> al encender y después de 01/02 (reinicio, 1
+s). El firmware actual fuerza 1003 Hz en <code>setup()</code> (H‑16); el
+perfil <code>firmware_actual</code> lo imita</td>
+</tr>
+<tr class="even">
+<td>1 a 1000 Hz</td>
+<td>Rango estable (hoja de datos)</td>
+</tr>
+<tr class="odd">
+<td>1001 a 1200 Hz</td>
+<td>Se acepta con aviso: posible, sin garantía de estabilidad</td>
+</tr>
+<tr class="even">
+<td>0 o más de 1200 Hz</td>
+<td><strong>No viable: se rechaza</strong> y el eco devuelve el valor
+que sigue vigente</td>
+</tr>
+<tr class="odd">
+<td>Fuera de rango</td>
+<td>Distancia <code>FF FF</code> (−1) si no hay blanco entre 0,1 y 12 m
+o la intensidad es menor que 100. Con intensidad 0</td>
+</tr>
+<tr class="even">
+<td>Respuesta</td>
+<td>Siempre distancia, intensidad y temperatura cruda</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplos (modo <code>firmware</code>, <code>HH*255+LL</code>): 1000
+Hz = <code>59 59 08 01 03 EB 03 AC</code>; 1200 Hz =
+<code>59 59 08 01 03 B4 04 76</code>, eco
+<code>59 59 08 01 03 B0 04 72</code>. Consultar la tasa vigente sin
+cambiarla: enviar 0 Hz (<code>59 59 08 01 03 00 00 BE</code>), que se
+rechaza y devuelve el valor actual. Sin blanco:
+<code>59 59 0C 01 01 FF FF 00 00 C8 08 8E</code>.</p>
+<h2 id="31-respuesta-de-medición">3.1 Respuesta de medición</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Bytes</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DL DH</code></td>
+<td>Distancia en cm. <code>FF FF</code> (−1) indica que no hay blanco:
+fuera de 0,1 a 12 m o intensidad menor que 100</td>
+</tr>
+<tr class="even">
+<td><code>IL IH</code></td>
+<td>Intensidad de la señal (0 a 65000)</td>
+</tr>
+<tr class="odd">
+<td><code>TL TH</code></td>
+<td>Temperatura cruda del TFMini‑S: °C = valor/8 − 256 (25 °C = 2248 =
+<code>C8 08</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplo: <code>59 59 0C 01 01 FE 00 B0 13 C8 08 51</code> equivale a
+254 cm, intensidad 5040 y 25 °C.</p>
+<p><strong>Compatibilidad (H‑02):</strong> el firmware actual responde
+<code>59 59 0B 01 01 DL DH IL IH TL TH</code> (11 bytes, sin checksum).
+Con <code>CFG.LIDAR_FRAME_COMPAT = true</code> el LIDAR virtual responde
+igual. El cliente acepta las dos formas.</p>
+<h1 id="4-comandos-de-motores-disp--02">4. Comandos de motores (DISP =
+02)</h1>
+<p><code>M</code> selecciona el motor: <code>00</code> NEMA17 (giro de
+la torreta) y <code>01</code> micromotor (inclinación del cabezal).</p>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Envío</th>
+<th>Acción</th>
+<th>Respuesta FIRMWARE</th>
+<th>Respuesta EXTENSIÓN v1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><code>59 59 07 02 01 M CHK</code></td>
+<td>Estado del motor</td>
+<td>Sólo texto</td>
+<td>Trama de estado (4.1)</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><code>59 59 09 02 02 M LL HH CHK</code></td>
+<td><code>timeStep</code> en µs (pulso = 2 × timeStep; máximo 1000)</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>04</td>
+<td><code>59 59 08 02 04 M µP CHK</code></td>
+<td>Micropasos: 1, 2, 4, 8, 16, 32, 64 o 128</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="even">
+<td>05</td>
+<td><code>59 59 09 02 05 M LL HH CHK</code></td>
+<td>Corriente rms en mA (máximo 600)</td>
+<td>Ninguna</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>06</td>
+<td><code>59 59 0A 02 06 M DIR LL HH CHK</code></td>
+<td>Mover <code>HHLL</code> pulsos. DIR 00 = HORARIO, 01 =
+ANTIHORARIO</td>
+<td>Ninguna</td>
+<td>Fin de movimiento (4.2)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplos en modo <code>firmware</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Trama</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 09 02 02 00 C8 00 87</code></td>
+<td>timeStep del NEMA17 = 200 µs</td>
+</tr>
+<tr class="even">
+<td><code>59 59 08 02 04 01 10 D1</code></td>
+<td>16 micropasos en el micromotor</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 09 02 05 00 91 01 54</code></td>
+<td>400 mA en el NEMA17</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0A 02 06 00 00 8C 0C 5C</code></td>
+<td>NEMA17, 3200 pulsos con DIR 0: +57,6° de la torreta (hacia el lado
+opuesto al NEMA17)</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0A 02 06 00 01 6E 4E 81</code></td>
+<td>NEMA17, 20 000 pulsos con DIR 1: una vuelta completa de la torreta
+en sentido contrario</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0A 02 06 01 01 D0 0E A4</code></td>
+<td>Micromotor, 3778 pulsos en sentido antihorario: el haz sube
+36,0°</td>
+</tr>
+</tbody>
+</table>
+<p>Los movimientos son <strong>bloqueantes</strong>, igual que
+<code>pasosMotor()</code>: mientras un motor se mueve, los comandos
+siguientes esperan en la FIFO de 15 entradas.</p>
+<h2 id="41-extensión-v10-estado-del-motor-respuesta-a-0201">4.1
+EXTENSIÓN v1.0: estado del motor (respuesta a 02/01)</h2>
+<pre><code>59 59 17 02 01 M DIR µP TSL TSH RML RMH P0 P1 P2 P3 A0 A1 A2 A3 OCUP HALL CHK</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIR</code></td>
+<td>Última dirección ordenada</td>
+</tr>
+<tr class="even">
+<td><code>µP</code></td>
+<td>Micropasos vigentes</td>
+</tr>
+<tr class="odd">
+<td><code>TSL TSH</code></td>
+<td>timeStep en µs</td>
+</tr>
+<tr class="even">
+<td><code>RML RMH</code></td>
+<td>Corriente rms en mA</td>
+</tr>
+<tr class="odd">
+<td><code>P0..P3</code></td>
+<td>Posición acumulada en pulsos (int32), con los micropasos
+vigentes</td>
+</tr>
+<tr class="even">
+<td><code>A0..A3</code></td>
+<td>Ángulo del eje en milésimas de grado (int32). Positivo =
+antihorario</td>
+</tr>
+<tr class="odd">
+<td><code>OCUP</code></td>
+<td>1 si el motor se está moviendo</td>
+</tr>
+<tr class="even">
+<td><code>HALL</code></td>
+<td>Estado del Hall del eje (0 = imán detectado)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-extensión-v10-fin-de-movimiento-después-de-0206">4.2
+EXTENSIÓN v1.0: fin de movimiento (después de 02/06)</h2>
+<pre><code>59 59 0E 02 06 M DIR PL PH A0 A1 A2 A3 CHK</code></pre>
+<p>Se envía cuando termina el movimiento. <code>PL PH</code> son los
+pulsos ejecutados y <code>A0..A3</code> es el ángulo final del eje en
+milésimas de grado (int32).</p>
+<h2
+id="43-extensión-v30-inicialización-con-los-hall-y-offsets-en-memoria">4.3
+EXTENSIÓN v3.0: inicialización con los Hall y offsets en memoria</h2>
+<p>Cada motor tiene un sensor Hall y un imán (sección 5). La
+<strong>rutina de inicialización</strong> vive en el ESP32:</p>
+<ol type="1">
+<li>Si el Hall ya da <code>00</code>, el eje se aleja en sentido
+contrario hasta dejar el imán atrás, más 1°.</li>
+<li>Avanza en el <strong>sentido de búsqueda</strong> (DIR guardado)
+pulso a pulso hasta que el Hall da <code>00</code>. Inclinación: si
+llega al tope de recorrido sin verlo, baja, pasa el imán y lo vuelve a
+buscar subiendo, así siempre llega al imán desde el mismo lado.</li>
+<li>Da <strong>OFFSET</strong> pulsos en sentido contrario. El offset
+está guardado en memoria (en el ESP32 real, NVS con
+<code>Preferences</code>; en el virtual,
+<code>sim.persistentDataWrite</code>).</li>
+<li>Responde con el resultado y marca el motor como inicializado.</li>
+</ol>
+<p>Así el láser queda <strong>hacia adelante (hacia los LED) y paralelo
+al piso</strong>. Con offsets bien calibrados el error es de un pulso
+(0,018° en giro y 0,0095° en inclinación).</p>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Envío</th>
+<th>Acción</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>07</td>
+<td><code>59 59 07 02 07 M CHK</code></td>
+<td><strong>Leer</strong> el offset del motor M (00 giro, 01
+inclinación, FF los dos)</td>
+<td><code>59 59 0E 02 07 M DIR µP O0 O1 O2 O3 REF CHK</code>, una por
+motor (FF: primero 01 y después 00)</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td><code>59 59 0C 02 08 M DIR O0 O1 O2 O3 CHK</code></td>
+<td><strong>Escribir</strong> el offset: DIR = sentido de
+<strong>búsqueda</strong> del Hall; O = pulsos (uint32, LSB primero) con
+los micropasos vigentes</td>
+<td>La misma trama que 07 (relectura)</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td><code>59 59 07 02 09 M CHK</code></td>
+<td><strong>Inicializar</strong>: M = 00 giro, 01 inclinación,
+<strong>FF general</strong> (inclinación y después giro)</td>
+<td><code>59 59 10 02 09 M ERR P0 P1 P2 P3 A0 A1 A2 A3 CHK</code>, una
+por motor, al terminar</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DIR</code></td>
+<td>Sentido con que se busca el Hall. El offset se recorre en el sentido
+contrario</td>
+</tr>
+<tr class="even">
+<td><code>µP</code></td>
+<td>Micropasos con que se escribió el offset. Si después se cambian, el
+ESP32 lo escala (<code>offset × µP actual / µP guardado</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>REF</code></td>
+<td>1 si el motor ya se inicializó desde el encendido</td>
+</tr>
+<tr class="even">
+<td><code>ERR</code></td>
+<td>00 correcto · 01 no se encontró el Hall · 02 ocupado (hay un barrido
+en curso)</td>
+</tr>
+<tr class="odd">
+<td><code>P0..P3</code></td>
+<td>Pulsos dados durante la búsqueda (uint32)</td>
+</tr>
+<tr class="even">
+<td><code>A0..A3</code></td>
+<td>Ángulo final del eje en milésimas de grado (int32). En el virtual es
+el ángulo real, así que sirve para calibrar: si no da 0, el offset está
+mal</td>
+</tr>
+</tbody>
+</table>
+<p>Valores por defecto (calculados desde el CAD, 16 µP):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Motor</th>
+<th>Hall activo en</th>
+<th>Búsqueda</th>
+<th>Borde del Hall</th>
+<th>Offset por defecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Giro (NEMA17)</td>
+<td>−90° ± 2°</td>
+<td>DIR 01: horario visto desde arriba</td>
+<td>−88°</td>
+<td><strong>4889 pulsos</strong> (88,0°) con DIR 00</td>
+</tr>
+<tr class="even">
+<td>Inclinación</td>
+<td>+20° ± 2°</td>
+<td>DIR 01: el haz sube</td>
+<td>+18°</td>
+<td><strong>1890 pulsos</strong> (18,0°) con DIR 00 (baja)</td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplos:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Trama</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 07 02 07 FF C1</code></td>
+<td>Leer los dos offsets</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0E 02 07 00 01 10 19 13 00 00 01 07</code></td>
+<td>Respuesta, giro: busca con DIR 01, 16 µP, 4889 pulsos,
+inicializado</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0C 02 08 01 01 62 07 00 00 33</code></td>
+<td>Escribir el offset de inclinación: busca con DIR 01, 1890
+pulsos</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0C 02 08 00 01 19 13 00 00 F5</code></td>
+<td>Escribir el offset de giro: busca con DIR 01, 4889 pulsos</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 07 02 09 00 C4</code></td>
+<td>Inicializar sólo el giro</td>
+</tr>
+<tr class="even">
+<td><code>59 59 07 02 09 01 C5</code></td>
+<td>Inicializar sólo la inclinación</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 07 02 09 FF C3</code></td>
+<td>Inicialización general</td>
+</tr>
+<tr class="even">
+<td><code>59 59 10 02 09 00 00 65 30 00 00 00 00 00 00 62</code></td>
+<td>Giro inicializado: 12 389 pulsos de búsqueda, ángulo final
+0,000°</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 10 02 09 01 01 72 12 00 00 F2 24 01 00 6A</code></td>
+<td>Inclinación: error 01, no encontró el Hall (quedó en +74,994°)</td>
+</tr>
+</tbody>
+</table>
+<p>Calibración: poner el láser a mano hacia los LED y horizontal (con
+<code>mover</code>), escribir offset 0, inicializar (el eje queda sobre
+el borde del Hall), contar los pulsos hasta la posición buscada y
+escribir ese valor. El cliente lo hace con
+<code>offset --motor giro --calibrar</code>.</p>
+<h1 id="5-extensión-v10-sensores-hall-disp--04-y-05">5. EXTENSIÓN v1.0:
+sensores Hall (DISP = 04 y 05)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Envío</th>
+<th>Sensor</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 06 04 01 BD</code></td>
+<td>Hall inferior: index del giro de la torreta</td>
+<td><code>59 59 07 04 01 S CHK</code></td>
+</tr>
+<tr class="even">
+<td><code>59 59 06 05 01 BE</code></td>
+<td>Hall superior: home de la inclinación</td>
+<td><code>59 59 07 05 01 S CHK</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>S = 00</code>: imán detectado (A3144 activo bajo).
+<code>S = 01</code>: libre. Ventana de detección de ±2°
+(<code>CFG.HALL_WINDOW_DEG</code>). Ejemplo:
+<code>59 59 06 04 01 BD</code> → <code>59 59 07 04 01 00 BE</code> (imán
+detectado); <code>59 59 07 05 01 01 C0</code> = Hall de inclinación
+libre.</p>
+<p>Posición de los sensores (del CAD,
+<code>meshes_manifest_v1.0.csv</code>):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Hall</th>
+<th>Sensor</th>
+<th>Imán</th>
+<th>Activo en</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Giro (DISP 04)</td>
+<td><code>Perfil_Sensor_efecto_hall</code> en la torreta, a 23 mm del
+eje</td>
+<td><code>Perfil_Iman_neodinio</code> fijo en la base, a 18 mm del eje,
+hacia atrás</td>
+<td>Giro = <strong>−90°</strong> (el láser apunta a la derecha)</td>
+</tr>
+<tr class="even">
+<td>Inclinación (DISP 05)</td>
+<td><code>Perfil_Sensor_efecto_hall_2</code> en el soporte del cabezal
+(5 mm adelante, 14 mm bajo el eje)</td>
+<td><code>Perfil_Iman_neodinio_2</code> en el cabezal, 12 mm bajo el
+eje</td>
+<td>Inclinación = <strong>+20°</strong> (haz hacia arriba)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="6-convenciones-geométricas">6. Convenciones geométricas</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Convención</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Marco del LIDAR</td>
+<td>Origen en el piso, sobre el eje de giro. Z hacia arriba. <strong>+Y
+= adelante = extremo redondeado de la base, donde están los
+LED.</strong> Con ambos ejes en 0 (después de inicializar) el láser
+apunta a +Y, hacia los LED, paralelo al piso</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td>Adelante (+Y): LED naranja (z 48 mm) y LED rojo (z 13 mm) en el
+centro del extremo redondeado. Atrás (−Y): NEMA17 y la cara plana con el
+pulsador, la traba PUSH‑OPEN y la ficha de 14‑20 V. En el CAD de Rhino
+el frente es −X; el modelo de CoppeliaSim se coloca girado −90° para que
+el frente quede en +Y del mundo. Ver SIM‑006 §9</td>
+</tr>
+<tr class="odd">
+<td>Giro (NEMA17)</td>
+<td>Rotación sobre +Z, 360°. <strong>DIR 00 = ángulo positivo =
+antihorario visto desde arriba</strong> (de +Y hacia −X, a la izquierda
+mirando hacia adelante). Sentido confirmado por el usuario el
+10/12/2026</td>
+</tr>
+<tr class="even">
+<td>Inclinación (micromotor)</td>
+<td>Rotación sobre +X, a 138 mm del piso. DIR 00 (HORARIO) baja el haz
+(ángulo negativo; a confirmar). Recorrido actual de ~90°: de −15° a +75°
+(<code>CFG.TILT_MIN_DEG/MAX_DEG</code>). Por debajo de unos −16° el haz
+toca la tapa de la torreta. El motor se va a reemplazar</td>
+</tr>
+<tr class="odd">
+<td>Grados por pulso (16 µP)</td>
+<td>Giro 0,018°; inclinación 0,009 529°</td>
+</tr>
+<tr class="even">
+<td>Punto medido</td>
+<td><code>r = 0,0105 + d</code>; <code>y' = r·cos(incl)</code>;
+<code>z' = r·sin(incl)</code>; <code>x = −y'·sin(giro)</code>;
+<code>y = y'·cos(giro)</code>; <code>z = 0,138 + z'</code> (en
+metros)</td>
+</tr>
+</tbody>
+</table>
+<p>Los sentidos se ajustan con <code>CFG.PAN_SIGN_HORARIO</code> y
+<code>CFG.TILT_SIGN_HORARIO</code> en el script y con
+<code>SIGN_HORARIO</code> en el cliente, cuando se confirme el sentido
+real (pendiente P‑02).</p>
+<h1 id="7-extensión-v20-barrido-embebido-disp--03">7. EXTENSIÓN v2.0:
+barrido embebido (DISP = 03)</h1>
+<p>El ESP32 recorre solo una grilla o un cono, guarda las muestras en un
+<strong>buffer</strong> y las entrega <strong>por bloques</strong>
+(cuando la PC los pide) o <strong>en vivo</strong> (a medida que se
+llenan). La PC ya no manda un "mover + medir" por punto: con el firmware
+optimizado eso cuesta unos 27 ms por punto (SIM‑004); con el barrido
+continuo embebido el equipo mide a la frecuencia del TFMini‑S (hasta
+~930 muestras/s medidas en el banco de pruebas a 1000 Hz).</p>
+<p>Reglas de codificación de las tramas v2.0 (son nuevas, así que no
+heredan H‑01):</p>
+<ul>
+<li>Valores de 16 bits siempre <code>LL HH</code> =
+<code>HH*256 + LL</code>.</li>
+<li>Ángulos en <strong>centésimas de grado</strong>, <code>int16</code>
+con signo (−327,68° a +327,67°). Pasos y radios en
+<code>uint16</code>.</li>
+<li>Contadores de 32 bits sin signo, byte menos significativo
+primero.</li>
+<li>Los ángulos se cuantizan a pulsos enteros de cada motor (0,018° y
+0,009 529° con 16 µP): por ejemplo 10,00° se ejecuta como 556 pulsos =
+10,008°.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>CMD</th>
+<th>Sentido</th>
+<th>Trama</th>
+<th>Datos</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>PC → ESP32</td>
+<td><code>59 59 0C 03 01 INI(2) FIN(2) PASO(2) CHK</code></td>
+<td>Rango de <strong>giro</strong></td>
+<td>Ninguna</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>PC → ESP32</td>
+<td><code>59 59 0C 03 02 INI(2) FIN(2) PASO(2) CHK</code></td>
+<td>Rango de <strong>inclinación</strong> (se recorta a −15°..+75°). En
+modo continuo PASO separa las filas</td>
+<td>Ninguna</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>PC → ESP32</td>
+<td><code>59 59 0B 03 03 MODO ENVIO FMT VEL(2) CHK</code></td>
+<td>MODO 00 grilla (para y mide) · 01 continuo (mide al vuelo). ENVIO 00
+buffer · 01 en vivo. FMT (7.1). VEL en centésimas de °/s del giro en
+modo continuo (0 = la que da el timeStep)</td>
+<td>ACK</td>
+</tr>
+<tr class="even">
+<td>03</td>
+<td>ESP32 → PC</td>
+<td><code>59 59 0E 03 03 ERR TOTAL(4) FMT EST(2) CHK</code></td>
+<td>ERR 00 ok · 01 configuración · 02 buffer insuficiente · 03 ocupado ·
+04 pérdida de pasos (velocidad imposible). TOTAL de puntos previstos.
+FMT efectivo. EST duración estimada en s</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>04</td>
+<td>PC → ESP32</td>
+<td><code>59 59 06 03 04 BF</code></td>
+<td>Estado</td>
+<td><code>59 59 11 03 04 FASE HECHOS(4) TOTAL(4) BLOQUES(2) CHK</code>.
+FASE 00 libre · 01 midiendo · 02 terminado · 03 abortado</td>
+</tr>
+<tr class="even">
+<td>05</td>
+<td>PC → ESP32</td>
+<td><code>59 59 08 03 05 BLK(2) CHK</code></td>
+<td>Pedir el bloque BLK</td>
+<td>Bloque (7.1)</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>ESP32 → PC</td>
+<td><code>59 59 LONG 03 05 BLK(2) IDX0(4) N FMT DATOS CHK</code></td>
+<td>Bloque: N muestras desde la muestra IDX0. En vivo se envía solo
+cuando se llena y al final</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>PC → ESP32</td>
+<td><code>59 59 06 03 06 C1</code></td>
+<td>Abortar</td>
+<td>Estado (04) y FIN (08) con lo medido</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>PC → ESP32</td>
+<td><code>59 59 0F 03 07 CG(2) CI(2) RADIO(2) PASO(2) OPC CHK</code></td>
+<td><strong>Cono fino</strong>: dirección central (giro, inclinación),
+RADIO = <strong>ángulo en centésimas de grado</strong> entre el haz
+central y el borde del cono (a la distancia d cubre un círculo de radio
+d·tan(RADIO): 6° a 1,3 m = 13,7 cm) y PASO = separación entre haces en
+centésimas de grado. OPC bit 7 = en vivo, bit 0 = continuo. Siempre FMT
+02</td>
+<td>ACK (como 03)</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>ESP32 → PC</td>
+<td><code>59 59 12 03 08 TOTAL(4) VALIDOS(4) T_MS(4) CHK</code></td>
+<td>Fin del barrido: muestras, válidas y duración en ms</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Mientras hay un barrido en curso, 02/06 (mover) se ignora y un
+segundo 03/03 o 03/07 responde ERR 03. Se puede consultar el estado,
+pedir bloques ya completos o abortar.</p>
+<h2 id="71-formatos-de-muestra-y-bloques">7.1 Formatos de muestra y
+bloques</h2>
+<table>
+<thead>
+<tr class="header">
+<th>FMT</th>
+<th>Bytes por muestra</th>
+<th>Contenido</th>
+<th>Muestras por bloque</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>00</td>
+<td>4</td>
+<td><code>DL DH IL IH</code></td>
+<td>60</td>
+<td>Grilla. La PC reconstruye los ángulos con la misma regla que el
+ESP32 (serpentina, 7.2)</td>
+</tr>
+<tr class="even">
+<td>01</td>
+<td>2</td>
+<td><code>DL DH</code></td>
+<td>120</td>
+<td>Grilla, máximo rendimiento del enlace</td>
+</tr>
+<tr class="odd">
+<td>02</td>
+<td>8</td>
+<td><code>GL GH IL IH DL DH SL SH</code> (giro, inclinación en
+centésimas, distancia, intensidad)</td>
+<td>30</td>
+<td>Continuo y cono: ángulo real en el instante de la medición</td>
+</tr>
+</tbody>
+</table>
+<p>Un bloque ocupa como máximo 240 bytes de datos (254 bytes de trama).
+Distancia <code>FF FF</code> = −1 = sin blanco (igual que 01/01).</p>
+<h2 id="72-orden-de-los-puntos-de-la-grilla">7.2 Orden de los puntos de
+la grilla</h2>
+<p>Fila por fila de inclinación, desde INI hasta FIN. Las filas pares
+recorren el giro de INI a FIN y las impares de FIN a INI
+(<strong>serpentina</strong>, para no volver al inicio). Muestra
+<code>k</code> = fila <code>k div nG</code>, columna según el sentido de
+la fila. En el cono, las filas son de largo variable y el ángulo viaja
+en cada muestra (FMT 02).</p>
+<h2 id="73-ejemplos">7.3 Ejemplos</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Trama</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>59 59 0C 03 01 90 E8 70 17 64 00 25</code></td>
+<td>Giro de −60,00° a +60,00° con paso 1,00°</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0C 03 02 24 FA D4 FE 96 00 49</code></td>
+<td>Inclinación de −15,00° a −3,00° con paso 1,50° (9 filas)</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0B 03 03 01 01 02 00 00 C7</code></td>
+<td>Iniciar: continuo, en vivo, FMT 02, velocidad del timeStep</td>
+</tr>
+<tr class="even">
+<td><code>59 59 0B 03 03 00 00 00 00 00 C3</code></td>
+<td>Iniciar: grilla, al buffer, FMT 00</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0E 03 03 00 E6 2E 00 00 02 0D 00 E9</code></td>
+<td>ACK: sin error, 12 006 puntos, FMT 02, ~13 s</td>
+</tr>
+<tr class="even">
+<td><code>59 59 06 03 04 BF</code> →
+<code>59 59 11 03 04 01 88 13 00 00 E6 2E 00 00 A7 00 21</code></td>
+<td>Estado: midiendo, 5000 de 12 006, 167 bloques</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 08 03 05 00 00 C2</code></td>
+<td>Pedir el bloque 0</td>
+</tr>
+<tr class="even">
+<td><code>59 59 1E 03 05 00 00 00 00 00 00 02 02 90 E8 24 FA 34 00 7A 26 99 E8 24 FA 35 00 E4 25 23</code></td>
+<td>Bloque 0, desde la muestra 0, 2 muestras FMT 02: (−60,00°, −15,00°,
+52 cm, 9850) y (−59,91°, −15,00°, 53 cm, 9700)</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 0F 03 07 00 00 44 FD F4 01 19 00 81 9B</code></td>
+<td>Cono: centro 0°/−7°, radio 5°, paso 0,25°, en vivo y continuo</td>
+</tr>
+<tr class="even">
+<td><code>59 59 06 03 06 C1</code></td>
+<td>Abortar</td>
+</tr>
+<tr class="odd">
+<td><code>59 59 12 03 08 DF 2E 00 00 DF 2E 00 00 8C 32 00 00 A7</code></td>
+<td>FIN: 11 999 muestras, 11 999 válidas, 12,94 s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="74-límites">7.4 Límites</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Valor</th>
+<th>Origen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Buffer del ESP32</td>
+<td>256 KiB en el virtual (<code>CFG.SCAN_BUFFER_BYTES</code>): 32 768
+muestras FMT 02, 65 536 FMT 00, 131 072 FMT 01. En el ESP32 real se
+recomiendan 96 a 128 KiB si se usa WiFi</td>
+<td>SIM‑006 §3</td>
+</tr>
+<tr class="even">
+<td>Velocidad del giro en continuo</td>
+<td>La exige el NEMA17 sin rampa: ≤ 600 pasos completos/s ≈ 172 °/s. Más
+rápido: ERR 04</td>
+<td>SIM‑004, H‑18</td>
+</tr>
+<tr class="odd">
+<td>En vivo a 115200 bps</td>
+<td>FMT 02: hasta ~1360 muestras/s; FMT 00: ~2720; FMT 01: ~5440. A 1000
+Hz alcanza con los tres formatos</td>
+<td>SIM‑006 §3</td>
+</tr>
+</tbody>
+</table>
+<h1 id="8-verificación-automática">8. Verificación automática</h1>
+<p><code>Python/tests/verificar_protocolo_v1.1.py</code> lanza el banco
+de pruebas (o usa <code>--tcp</code> / <code>--serial</code>) y
+comprueba las tramas y convenciones de las secciones 2 a 7. Resultado
+del 12/12/2026 con el ESP32 virtual v1.6: <strong>53 de 53 pruebas
+pasan</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Sección</th>
+<th>Qué se verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>§2</td>
+<td>Checksum de los 12 ejemplos del documento</td>
+</tr>
+<tr class="even">
+<td>§3</td>
+<td>Medición de 12 bytes; temperatura cruda (2248 = 25 °C); 100, 1000 y
+1200 Hz aceptados; 0, 1300 y 2000 Hz rechazados; reinicio a 100 Hz; −1
+sin blanco</td>
+</tr>
+<tr class="odd">
+<td>§4</td>
+<td>timeStep 200 µs, 400 mA, micropasos 1 a 128 (3 se rechaza), límite
+de 600 mA, trama de estado de 23 bytes, fin de movimiento de 14 bytes,
+DIR 00 y 01</td>
+</tr>
+<tr class="even">
+<td>§4.3</td>
+<td>Inicialización general desde giro 135° e inclinación 30° (banco con
+<code>--arranque 135 30</code>): ambos ejes a 0° ± 0,02°; lectura y
+escritura de offsets; offset +105 pulsos = 1,0° más abajo;
+inicialización individual de cada motor</td>
+</tr>
+<tr class="odd">
+<td>§5</td>
+<td>Hall de giro: 00 a −90°, −88,5° y −91,9°; 01 a 0°, −87,5° y −80°.
+Hall de inclinación: 00 a +20°, +18,5° y +21,9°; 01 a 0° y +17,5°</td>
+</tr>
+<tr class="even">
+<td>§6</td>
+<td>0/0 = láser a +Y (pared a 4,98 m); 3200 pulsos DIR 00 = +57,600°;
+0,018°/pulso; 3778 pulsos DIR 01 del micromotor = +35,999° (haz arriba);
+0,009 529°/pulso; +45° apunta a la columna de (−3,5; 3,5)</td>
+</tr>
+<tr class="odd">
+<td>§7</td>
+<td>Grilla 11 × 2 por bloques con ángulos reconstruidos y serpentina;
+ocupado (ERR 03); estado; continuo en vivo a 1000 Hz; cono dentro del
+radio; abortar; buffer insuficiente (ERR 02)</td>
+</tr>
+</tbody>
+</table>
+<h1
+id="9-cambios-sugeridos-al-firmware-para-igualar-al-lidar-virtual">9.
+Cambios sugeridos al firmware para igualar al LIDAR virtual</h1>
+<ol type="1">
+<li>Decodificar los valores de 16 bits como <code>HH*256 + LL</code>
+(<code>&lt;&lt; 8</code>) y usar <code>--modo estandar</code> en el
+cliente.</li>
+<li>Respuesta de medición: <code>datoTF[2] = 0x0C</code> y
+<code>Serial.write(datoTF, 12)</code>.</li>
+<li>Implementar las extensiones v1.0: estado binario (02/01), fin de
+movimiento (02/06) y lectura de los Hall (04/05).</li>
+<li>Separar el texto de depuración de las respuestas binarias, o
+desactivarlo (<code>LABEL_ON_* = 0</code>) cuando se usa el
+cliente.</li>
+<li>Quitar los <code>delay(1000)</code> del ciclo principal o
+reemplazarlos por un parpadeo sin bloqueo con
+<code>millis()</code>.</li>
+<li><code>setup()</code>: dejar el TFMini‑S en 100 Hz (o el valor
+pedido) en lugar de 1003 Hz, y aceptar 01/03 sólo entre 1 y 1200 Hz
+devolviendo el valor vigente.</li>
+<li>Implementar la extensión v2.0 (sección 7): un estado de barrido en
+<code>loop()</code> que mueve los dos motores, lee el TFMini‑S en modo
+continuo (interrupción de UART2 o DMA), guarda en un buffer estático y
+transmite bloques por UART0 (o WiFi) sin bloquear. Pseudocódigo en
+SIM‑006 §4.</li>
+<li>Implementar la extensión v3.0 (sección 4.3): rutina de
+inicialización en el ESP32 y offsets en NVS (<code>Preferences</code>),
+y llamarla al encender.</li>
+</ol>
+</body>
+</html>

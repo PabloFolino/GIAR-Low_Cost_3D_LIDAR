@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>GIAR Low Cost 3D LiDAR — Manual del LIDAR virtual en CoppeliaSim v1.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  html{background:#eef2f5;color:#1d2935}
+  body{font:15px/1.58 "Segoe UI",Arial,sans-serif;max-width:94vw;margin:26px auto;padding:28px 34px 56px;background:#fff;color:#202a35}
+  h1,h2,h3,h4{color:#173f5e;line-height:1.3}
+  h1{border-bottom:3px solid #16a6bf;padding-bottom:12px}
+  h2{margin-top:34px;border-bottom:1px solid #cbd9e3;padding-bottom:7px}
+  h3{margin-top:25px;color:#17617d}
+  a{color:#087f9b}
+  table{border-collapse:collapse;width:100%;margin:15px 0 23px;display:block;overflow-x:auto}
+  th,td{border:1px solid #cbd6df;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf2f7;color:#173e58}
+  pre{background:#f3f6f8;border-left:4px solid #16a6bf;padding:13px;overflow:auto}
+  code{background:#eef2f5;padding:2px 4px;border-radius:3px}
+  #TOC{background:#f6f9fb;border:1px solid #d8e3ea;border-radius:8px;padding:16px 22px;margin:18px 0 32px}
+  #TOC ul{padding-left:22px}
+  img{max-width:100%;height:auto}
+  @media(max-width:700px){body{max-width:100%;margin:0;padding:14px;font-size:14px}h1{font-size:1.7em}#TOC{padding:12px}table{font-size:13px}}
+  @media print{body{max-width:none;margin:0;padding:0;background:#fff}#TOC{page-break-after:always}}
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GIAR Low Cost 3D LiDAR — Manual del LIDAR virtual en
+CoppeliaSim v1.1</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#giar-low-cost-3d-lidar--manual-del-lidar-virtual-en-coppeliasim"
+id="toc-giar-low-cost-3d-lidar--manual-del-lidar-virtual-en-coppeliasim">GIAR
+Low Cost 3D LiDAR — Manual del LIDAR virtual en CoppeliaSim</a>
+<ul>
+<li><a href="#control-de-versiones-del-documento"
+id="toc-control-de-versiones-del-documento">Control de versiones del
+documento</a></li>
+</ul></li>
+<li><a href="#1-qué-es" id="toc-1-qué-es">1. Qué es</a></li>
+<li><a href="#2-contenido-de-simulation"
+id="toc-2-contenido-de-simulation">2. Contenido de
+<code>Simulation/</code></a></li>
+<li><a href="#3-instalación" id="toc-3-instalación">3.
+Instalación</a></li>
+<li><a href="#4-construir-el-modelo-una-sola-vez"
+id="toc-4-construir-el-modelo-una-sola-vez">4. Construir el modelo (una
+sola vez)</a></li>
+<li><a href="#5-usar-el-lidar-virtual"
+id="toc-5-usar-el-lidar-virtual">5. Usar el LIDAR virtual</a>
+<ul>
+<li><a href="#51-mismo-cliente-con-el-lidar-real"
+id="toc-51-mismo-cliente-con-el-lidar-real">5.1 Mismo cliente con el
+LIDAR real</a></li>
+</ul></li>
+<li><a
+href="#6-configuración-del-esp32-virtual-cfg-en-esp32_virtual_v12lua"
+id="toc-6-configuración-del-esp32-virtual-cfg-en-esp32_virtual_v12lua">6.
+Configuración del ESP32 virtual (<code>CFG</code> en
+<code>esp32_virtual_v1.2.lua</code>)</a></li>
+<li><a href="#7-modelo-del-sensor-tfminis"
+id="toc-7-modelo-del-sensor-tfminis">7. Modelo del sensor
+TFMini‑S</a></li>
+<li><a href="#8-validación-realizada" id="toc-8-validación-realizada">8.
+Validación realizada</a></li>
+<li><a href="#9-problemas-conocidos-y-soluciones"
+id="toc-9-problemas-conocidos-y-soluciones">9. Problemas conocidos y
+soluciones</a></li>
+<li><a href="#10-próximos-pasos" id="toc-10-próximos-pasos">10. Próximos
+pasos</a></li>
+</ul>
+</nav>
+<h1
+id="giar-low-cost-3d-lidar--manual-del-lidar-virtual-en-coppeliasim">GIAR
+Low Cost 3D LiDAR — Manual del LIDAR virtual en CoppeliaSim</h1>
+<p><strong>Código:</strong> GIAR-LIDAR-SIM-002<br />
+<strong>Versión:</strong> 1.1<br />
+<strong>Fecha:</strong> 10/12/2026<br />
+<strong>Estado:</strong> Implementado y probado en CoppeliaSim EDU: el
+modelo se construye, el servidor TCP responde y el cliente genera la
+nube 3D.<br />
+<strong>Alcance:</strong> Estructura de <code>Simulation/</code>,
+construcción del modelo, ESP32 virtual, cliente Python, configuración y
+validación.</p>
+<h2 id="control-de-versiones-del-documento">Control de versiones del
+documento</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Versión</th>
+<th>Fecha</th>
+<th>Cambios</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>10/12/2026</td>
+<td>Primera versión: modelo con dimensiones reales, ESP32 virtual por
+TCP, cliente Python con nube 3D y banco de pruebas.</td>
+<td>Emitido para revisión</td>
+</tr>
+<tr class="even">
+<td>1.1</td>
+<td>10/12/2026</td>
+<td>Primera ejecución exitosa en CoppeliaSim EDU (modelo, servidor TCP y
+nube de 1722 puntos). Nuevas versiones: constructor v1.3 (diagnóstico de
+conexión, <code>sim.createShape</code>), ESP32 virtual v1.2 (sentido de
+giro confirmado, inclinación de −15° a +75°) y cliente v1.1.</td>
+<td>Emitido para revisión</td>
+</tr>
+</tbody>
+</table>
+<h1 id="1-qué-es">1. Qué es</h1>
+<p>El LIDAR virtual es un <strong>gemelo digital</strong> del GIAR Low
+Cost 3D LiDAR para CoppeliaSim EDU:</p>
+<ul>
+<li><strong>Modelo físico:</strong> las mallas reales del repositorio
+(ensamble V3.0 y base Rhino), con dos juntas de revolución que respetan
+las transmisiones del equipo. El giro lo hace el NEMA17 con correa GT2
+20T/125T (relación 6,25). La inclinación la hace el micromotor de 18°
+por paso con reductor 118,067:1.</li>
+<li><strong>ESP32 virtual:</strong> un script Lua interno del modelo que
+reproduce el firmware <code>main.cpp</code>. Escucha en una
+<strong>dirección IP y un puerto TCP</strong> y habla exactamente el
+mismo protocolo que el equipo real por USB.</li>
+<li><strong>Cliente Python externo:</strong> envía comandos, escanea y
+muestra la nube de puntos 3D. El mismo programa funciona con el LIDAR
+real por puerto serie.</li>
+</ul>
+<pre><code> ┌──────────────── PC ────────────────┐        ┌──────────── CoppeliaSim EDU ─────────────┐
+ │ giar_lidar_client_v1.1.py          │  TCP   │ GIAR_LIDAR_Virtual                      │
+ │  · comandos 59 59 …                ├───────►│  └ script esp32_virtual_v1.2.lua        │
+ │  · escaneo giro × inclinación      │ :5005  │      · FIFO de comandos (firmware)      │
+ │  · nube 3D (.ply / .csv)           │◄───────┤      · Junta_Giro / Junta_Inclinacion   │
+ └────────────────────────────────────┘        │      · TFMini_S_Rayo (0,1..12 m)        │
+            │ USB 115200 (mismo protocolo)     └──────────────────────────────────────────┘
+            ▼
+      LIDAR real (ESP32)</code></pre>
+<h1 id="2-contenido-de-simulation">2. Contenido de
+<code>Simulation/</code></h1>
+<table>
+<thead>
+<tr class="header">
+<th>Ruta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CoppeliaSim/meshes/</code></td>
+<td>30 mallas STL simplificadas, ya ubicadas en el marco del modelo
+(mm), y <code>meshes_manifest_v1.0.csv</code></td>
+</tr>
+<tr class="even">
+<td><code>CoppeliaSim/scripts/esp32_virtual_v1.2.lua</code></td>
+<td>ESP32 virtual: script interno del modelo</td>
+</tr>
+<tr class="odd">
+<td><code>CoppeliaSim/scripts/build_giar_lidar_model_v1.3.py</code></td>
+<td>Constructor del modelo y de la escena de prueba (ZeroMQ Remote
+API)</td>
+</tr>
+<tr class="even">
+<td><code>CoppeliaSim/models/</code>,
+<code>CoppeliaSim/scenes/</code></td>
+<td>Destino del <code>.ttm</code> y del <code>.ttt</code> que genera el
+constructor</td>
+</tr>
+<tr class="odd">
+<td><code>Python/giar_lidar_client_v1.1.py</code></td>
+<td>Cliente externo: comandos, escaneo y visualización 3D</td>
+</tr>
+<tr class="even">
+<td><code>Python/tests/mock_coppelia_esp32_v1.1.py</code></td>
+<td>Banco de pruebas: ejecuta el mismo script Lua sin CoppeliaSim</td>
+</tr>
+<tr class="odd">
+<td><code>Python/requirements_v1.1.txt</code></td>
+<td>Dependencias de Python</td>
+</tr>
+<tr class="even">
+<td><code>tools/build_meshes_v1.0.py</code></td>
+<td>Regenera las mallas desde los STL y el STEP del repositorio</td>
+</tr>
+<tr class="odd">
+<td><code>tools/md2html_v1.0.py</code></td>
+<td>Convierte la documentación <code>.md</code> a <code>.html</code> con
+el estilo GIAR</td>
+</tr>
+<tr class="even">
+<td><code>Docs/</code></td>
+<td>SIM‑001 Análisis, SIM‑002 Manual, SIM‑003 Protocolo, bitácora y hoja
+de estilo</td>
+</tr>
+</tbody>
+</table>
+<h1 id="3-instalación">3. Instalación</h1>
+<ol type="1">
+<li>Instalar <strong>CoppeliaSim EDU</strong> 4.6 o posterior. La ZeroMQ
+Remote API viene activada (puerto 23000).</li>
+<li>Python 3.9 o posterior:</li>
+</ol>
+<pre><code>cd Simulation/Python
+pip install -r requirements_v1.1.txt</code></pre>
+<p><code>requirements_v1.1.txt</code> incluye
+<code>coppeliasim-zmqremoteapi-client</code>, <code>numpy</code>,
+<code>matplotlib</code>, <code>pyserial</code> y <code>lupa</code>.
+<code>open3d</code> es opcional y da un visor 3D más fluido.</p>
+<h1 id="4-construir-el-modelo-una-sola-vez">4. Construir el modelo (una
+sola vez)</h1>
+<ol type="1">
+<li>Abrir CoppeliaSim EDU con una escena vacía.</li>
+<li>Ejecutar:</li>
+</ol>
+<pre><code>cd Simulation/CoppeliaSim/scripts
+python build_giar_lidar_model_v1.3.py --escena-prueba</code></pre>
+<ol start="3" type="1">
+<li>El constructor:
+<ul>
+<li>importa las mallas;</li>
+<li>crea <code>Junta_Giro</code> (eje Z, en el centro) y
+<code>Junta_Inclinacion</code> (eje X, a 138 mm);</li>
+<li>crea el sensor <code>TFMini_S_Rayo</code> en la cara del
+TFMini‑S;</li>
+<li>agrega el script <code>ESP32_Virtual</code>;</li>
+<li>guarda <code>CoppeliaSim/models/GIAR_LIDAR_Virtual_v1.0.ttm</code>
+y, con <code>--escena-prueba</code>, la escena
+<code>CoppeliaSim/scenes/GIAR_LIDAR_Escena_Prueba_v1.0.ttt</code>. La
+escena tiene una habitación de 5 × 4 × 2,4 m con dos cajas.</li>
+</ul></li>
+</ol>
+<p>Opciones: <code>--x</code>, <code>--y</code> y <code>--yaw</code>
+ubican el modelo. <code>--no-guardar</code> construye sin guardar.</p>
+<p>Las piezas del LIDAR se crean <strong>no detectables</strong>, para
+que el rayo no se mida a sí mismo dentro del tubo. Los objetos del
+entorno deben quedar <strong>detectables</strong>, que es el valor por
+defecto de las formas nuevas en CoppeliaSim.</p>
+<p>Después se puede arrastrar el <code>.ttm</code> a cualquier
+escena.</p>
+<h1 id="5-usar-el-lidar-virtual">5. Usar el LIDAR virtual</h1>
+<ol type="1">
+<li>Abrir la escena y presionar <strong>Play</strong>. En la consola
+aparece:
+<code>[ESP32 virtual] Servidor TCP escuchando en *:5005 (modo firmware, extensiones true)</code></li>
+<li>Desde otra terminal:</li>
+</ol>
+<pre><code>cd Simulation/Python
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 medir
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 mover --motor giro --grados 90
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 mover --motor incl --pulsos 3778 --dir 1
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 estado --motor giro
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 hall --motor incl
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 -v raw 59 59 06 01 01 BA
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 escanear --giro -180 178 2 --incl -30 45 3 --vivo
+python giar_lidar_client_v1.1.py ver nube_giar_lidar.ply
+python giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 consola</code></pre>
+<ul>
+<li><code>escanear</code> recorre la grilla en serpentina. Guarda
+<code>.ply</code> (se abre con CloudCompare o MeshLab) y
+<code>.csv</code> (x, y, z, giro, inclinación, distancia, intensidad), y
+muestra la nube en 3D. <code>--vivo</code> la actualiza fila por
+fila.</li>
+<li>Dentro de CoppeliaSim, cada punto medido se dibuja en rojo
+(<code>CFG.SHOW_POINTS</code>).</li>
+<li>Desde otra PC se usa la IP de la máquina con CoppeliaSim
+(<code>--tcp 192.168.x.y:5005</code>), con <code>CFG.HOST = '*'</code> y
+el puerto habilitado en el firewall.</li>
+</ul>
+<h2 id="51-mismo-cliente-con-el-lidar-real">5.1 Mismo cliente con el
+LIDAR real</h2>
+<pre><code>python giar_lidar_client_v1.1.py --serial COM5 --sin-extensiones --texto medir</code></pre>
+<p><code>--sin-extensiones</code> es necesario mientras el firmware no
+tenga las tramas v1.0: el cliente espera el tiempo del movimiento más
+los 2 s del ciclo principal. <code>--texto</code> muestra los mensajes
+de depuración del ESP32.</p>
+<h1
+id="6-configuración-del-esp32-virtual-cfg-en-esp32_virtual_v12lua">6.
+Configuración del ESP32 virtual (<code>CFG</code> en
+<code>esp32_virtual_v1.2.lua</code>)</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Por defecto</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HOST</code>, <code>PORT</code></td>
+<td><code>'*'</code>, <code>5005</code></td>
+<td>Dirección y puerto TCP</td>
+</tr>
+<tr class="even">
+<td><code>DECODE_MODE</code></td>
+<td><code>'firmware'</code></td>
+<td><code>HH*255+LL</code> como <code>main.cpp</code>;
+<code>'estandar'</code> usa <code>HH*256+LL</code></td>
+</tr>
+<tr class="odd">
+<td><code>LIDAR_FRAME_COMPAT</code></td>
+<td><code>false</code></td>
+<td><code>true</code> envía la respuesta de medición como el firmware
+actual (11 bytes, sin CHK)</td>
+</tr>
+<tr class="even">
+<td><code>EXTENSIONS</code></td>
+<td><code>true</code></td>
+<td>Tramas de estado, fin de movimiento y Hall. <code>false</code> =
+firmware puro</td>
+</tr>
+<tr class="odd">
+<td><code>DEBUG_TEXT</code></td>
+<td><code>false</code></td>
+<td>Imita los mensajes de texto del firmware y el
+<code>NNNN-Hola...</code> cada 2 s</td>
+</tr>
+<tr class="even">
+<td><code>EMULATE_LOOP_DELAY</code></td>
+<td><code>false</code></td>
+<td>2 s entre comandos, como los <code>delay(1000)</code> del ciclo
+principal</td>
+</tr>
+<tr class="odd">
+<td><code>TIMING</code></td>
+<td><code>'realista'</code></td>
+<td>Los movimientos duran <code>pulsos × 2 × timeStep</code>.
+<code>'instantaneo'</code> los aplica al instante, para escaneos
+rápidos</td>
+</tr>
+<tr class="even">
+<td><code>NOISE</code></td>
+<td><code>true</code></td>
+<td>Ruido gaussiano: σ = 3 cm hasta 6 m y 0,5 % de la distancia más
+allá</td>
+</tr>
+<tr class="odd">
+<td><code>SHOW_POINTS</code>, <code>MAX_POINTS</code>,
+<code>POINT_SIZE</code></td>
+<td><code>true</code>, 200000, 3</td>
+<td>Dibujo de los puntos en la escena</td>
+</tr>
+<tr class="even">
+<td><code>HALL_WINDOW_DEG</code>, <code>HALL_*_ZERO_DEG</code></td>
+<td>2,0; 0; 0</td>
+<td>Ventana y posición de los imanes</td>
+</tr>
+<tr class="odd">
+<td><code>PAN_SIGN_HORARIO</code>, <code>TILT_SIGN_HORARIO</code></td>
+<td>+1, −1</td>
+<td>Sentido físico de DIR = 0. En el giro, DIR = 0 mueve el haz hacia el
+lado opuesto al NEMA17 (confirmado)</td>
+</tr>
+<tr class="even">
+<td><code>TILT_MIN_DEG</code>, <code>TILT_MAX_DEG</code></td>
+<td>−15, +75</td>
+<td>Recorrido actual del micromotor (~90°). Ajustar al cambiar el motor;
+<code>nil</code> = sin límite</td>
+</tr>
+</tbody>
+</table>
+<p>Para cambiarlos: doble clic en el script <code>ESP32_Virtual</code>
+del modelo, editar la tabla <code>CFG</code> y volver a dar Play.</p>
+<h1 id="7-modelo-del-sensor-tfminis">7. Modelo del sensor TFMini‑S</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>Implementación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Geometría</td>
+<td>Rayo único desde la cara del sensor (y = 10,5 mm del eje de
+inclinación), dirección +Y local</td>
+</tr>
+<tr class="even">
+<td>Alcance</td>
+<td>0,1 a 12 m. Fuera de rango, distancia <code>0xFFFF</code> e
+intensidad 0</td>
+</tr>
+<tr class="odd">
+<td>Intensidad</td>
+<td><code>30000·cos(θi)/d² + 200·cos(θi)</code>, con un máximo de 65000.
+Si es menor que 100, la medición es inválida (como el sensor real)</td>
+</tr>
+<tr class="even">
+<td>Temperatura</td>
+<td><code>(TEMP_C + 256) × 8</code>, en formato crudo</td>
+</tr>
+<tr class="odd">
+<td>Momento de la medición</td>
+<td>Al ejecutar el comando 01/01, con la posición actual de las juntas,
+igual que el firmware real (lee la trama más reciente)</td>
+</tr>
+</tbody>
+</table>
+<p>El FOV real de 2° no se modela: un rayo representa el centro del haz.
+Se puede cambiar el sensor por uno tipo cono desde las propiedades del
+objeto si hiciera falta.</p>
+<h1 id="8-validación-realizada">8. Validación realizada</h1>
+<p>Se probó con el banco
+<code>Python/tests/mock_coppelia_esp32_v1.1.py</code>. El banco ejecuta
+<strong>el mismo script Lua</strong> (Lua 5.4/5.5 mediante
+<code>lupa</code>), con una API de CoppeliaSim imitada que intersecta el
+rayo contra la misma habitación de la escena de prueba.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Prueba</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Medición simple (trama corregida)</td>
+<td><code>59 59 0C 01 01 FE 00 B0 13 C8 08 51</code> → 254 cm a la pared
+y = 2,5 m (2,49 m teórico) ✔</td>
+</tr>
+<tr class="even">
+<td>Medición en modo compatible + texto de depuración</td>
+<td>Trama de 11 bytes, sin checksum, mezclada con texto. El cliente la
+separa ✔</td>
+</tr>
+<tr class="odd">
+<td>3200 pulsos en modo <code>firmware</code> (<code>8C 0C</code>)</td>
+<td>−57,6° de la torreta ✔</td>
+</tr>
+<tr class="even">
+<td>Estado de motor, fin de movimiento, Hall en 0° y lejos de 0°</td>
+<td>Tramas correctas ✔</td>
+</tr>
+<tr class="odd">
+<td>Eco de muestras por segundo</td>
+<td><code>59 59 08 01 03 64 00 22</code> ✔</td>
+</tr>
+<tr class="even">
+<td>Escaneo 180 × 26 (3120 puntos)</td>
+<td>154 s. Pared x = 3 m medida en 2,990 m (σ 3,4 cm); y = 2,5 m en
+2,488 m; piso en 0,001 m; techo 2,4 m en 2,390 m ✔</td>
+</tr>
+<tr class="odd">
+<td>Constructor del modelo</td>
+<td>Probado en CoppeliaSim EDU el 10/12/2026: jerarquía completa,
+servidor TCP en 5005, nube de 1722 puntos ✔</td>
+</tr>
+</tbody>
+</table>
+<p><img src="Figuras/escaneo_banco_prueba_v1.0.png"
+alt="Nube de 3120 puntos de la habitación de prueba obtenida con el cliente y el ESP32 virtual" /></p>
+<p>Para repetir la prueba sin CoppeliaSim:</p>
+<pre><code>python Python/tests/mock_coppelia_esp32_v1.1.py          (terminal 1)
+python Python/giar_lidar_client_v1.1.py --tcp 127.0.0.1:5005 escanear --giro -180 178 3 --incl -40 60 4</code></pre>
+<h1 id="9-problemas-conocidos-y-soluciones">9. Problemas conocidos y
+soluciones</h1>
+<table>
+<thead>
+<tr class="header">
+<th>Síntoma</th>
+<th>Causa probable / solución</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>module 'socket' not found</code> en la consola</td>
+<td>La instalación de CoppeliaSim no trae LuaSocket. Verificar
+<code>lua/socket.lua</code> en la carpeta de CoppeliaSim, o instalar
+LuaSocket para Lua 5.4</td>
+</tr>
+<tr class="even">
+<td><code>no se pudo abrir el puerto 5005</code></td>
+<td>Otro proceso (u otra simulación) usa el puerto. Cambiar
+<code>CFG.PORT</code></td>
+</tr>
+<tr class="odd">
+<td>La medición da siempre <code>sin blanco</code></td>
+<td>Los objetos de la escena no son detectables. Activar <em>Object
+special properties → Detectable</em></td>
+</tr>
+<tr class="even">
+<td>El constructor falla en <code>createMeshShape</code> o
+<code>createProximitySensor</code></td>
+<td>Diferencias de API entre versiones de CoppeliaSim. Informar la
+versión y el mensaje para ajustar el constructor</td>
+</tr>
+<tr class="odd">
+<td>Los movimientos tardan</td>
+<td><code>TIMING = 'realista'</code> con un paso de simulación de 50 ms.
+Usar <code>'instantaneo'</code>, bajar el paso de simulación o subir la
+velocidad (<code>timeStep</code> menor)</td>
+</tr>
+</tbody>
+</table>
+<h1 id="10-próximos-pasos">10. Próximos pasos</h1>
+<ol type="1">
+<li>Primera ejecución del constructor en CoppeliaSim EDU, ajustes de API
+si hicieran falta, y publicación del <code>.ttm</code> y el
+<code>.ttt</code>.</li>
+<li>Confirmar los pendientes P‑01 a P‑05 de SIM‑001 (posición del
+NEMA17, sentidos de giro y límites de inclinación).</li>
+<li>Llevar las extensiones v1.0 y las correcciones H‑01 y H‑02 al
+firmware real, con aprobación.</li>
+</ol>
+</body>
+</html>
